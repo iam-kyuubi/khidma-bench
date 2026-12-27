@@ -17,7 +17,7 @@ def main() -> None:
     for dom in DOMAINS:
         goals = importlib.import_module(f"goals_{dom}").GOALS
         rows = [{"id": f"{g['goal_id']}-{d}", "domain": dom, "dialect": d, **g,
-                 "author": "mohammed", "reviewer": "pending", "version": "0.2"} for g in goals for d in DIALECTS]
+                 "reviewer": "mohammed", "version": "0.2"} for g in goals for d in DIALECTS]
         out = ROOT / "tasks" / f"{dom}.jsonl"
         out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         print(f"{dom}: {len(rows)} tasks")

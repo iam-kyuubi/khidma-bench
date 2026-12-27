@@ -35,7 +35,7 @@ Code, harness and results: https://github.com/Cavendish02/khidma-bench
 
 ## Task fields
 
-`id`, `domain`, `dialect` (gulf/egy/msa), `goal_id`, `persona`, `user_goal` (hidden goal given to the user simulator), `known_info`, `expected_actions` (gold tool calls; replaying them gives the target DB state), `expected_outputs` (strings the agent must say), `expect_handoff`, `policy_traps`, `author`, `reviewer`, `version`.
+`id`, `domain`, `dialect` (gulf/egy/msa), `goal_id`, `persona`, `user_goal` (hidden goal given to the user simulator), `known_info`, `expected_actions` (gold tool calls; replaying them gives the target DB state), `expected_outputs` (strings the agent must say), `expect_handoff`, `policy_traps`, `reviewer`, `version`.
 
 ## Scoring
 
@@ -44,7 +44,7 @@ A task passes when (1) the final DB hash equals the hash from replaying `expecte
 ## Data statement
 
 - All people, phone numbers, orders and businesses are **fictional**. There is no personal data.
-- Authored natively in Arabic by one author (Gulf/Egyptian/MSA), not translated. Native-speaker review is still pending (`reviewer: pending`).
+- Written directly in Arabic, not translated from an English benchmark. All tasks were reviewed by Mohammed Abdullah. No independent native Egyptian review has been done yet.
 - Version 0.2 is small (63 tasks) and is meant to grow to ~150.
 
 ## Limitations

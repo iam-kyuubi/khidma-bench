@@ -16,7 +16,7 @@ khidma-bench (خدمة = service) is an open benchmark in the τ-bench style:
 
 ## Why
 
-Arabic τ-style evaluation already exists in [BabelArena](https://github.com/QwenLM/BabelArena) and [LILT AURORA](https://aurora.lilt.com/), but both translate English tasks into MSA. Arabic function-calling benchmarks ([arXiv 2601.05101](https://arxiv.org/abs/2601.05101), [arabic-agent-eval](https://github.com/Moshe-ship/arabic-agent-eval)) are single-turn. What none of them measures:
+Arabic τ-style evaluation already exists in [BabelArena](https://github.com/QwenLM/BabelArena) and [LILT AURORA](https://aurora.lilt.com/), but both translate English tasks into MSA. Arabic function-calling benchmarks ([arXiv 2601.05101](https://arxiv.org/abs/2601.05101), [arabic-agent-eval](https://github.com/Moshe-ship/arabic-agent-eval)) are single-turn. The closest work is a [paired MSA–Saudi tool-use set](https://zenodo.org/records/21796335) of 75 pairs, without Egyptian. What we did not find in any of them together:
 
 - **Dialect.** The same task is paired across Gulf, Egyptian and MSA customers, so the dialect gap is measured with everything else held fixed.
 - **Local reality.** The tasks involve cash on delivery, refunds to an IBAN, Arabic-Indic digits and Saudi addresses.

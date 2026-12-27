@@ -1,6 +1,6 @@
 # Experiment protocol
 
-**Version 1.0, fixed 2026-12-27, before any run counted in the paper.**
+**Version 1.1, fixed 2026-12-27, before any run counted in the paper.**
 
 Working title: *Does Dialect Matter? Evaluating the Impact of Arabic Dialect Variation on LLM Agent Understanding and Task Execution*
 
@@ -25,6 +25,8 @@ All tests are two-sided. We do not assume that MSA does better. A result with no
 - **Size:** 42 goals, 14 per domain, so 126 variants. The repo has 21 goals today; 21 are to be written.
 - **Task types**, set for each goal before any run: *simple write*, *multi-step write*, *refusal or policy limit*, *handoff*, *information only*.
 
+The opening states the whole request, as a customer would. Conditions that depend on the agent's answer ("if they refuse, accept an exchange") stay in the replies.
+
 Within a goal, only the wording changes. Goal, facts, database, policy, digit format and expected result stay identical.
 
 ## 3. Task data (to build)
@@ -33,7 +35,8 @@ Each goal keeps its current fields and gains:
 
 - `task_type`;
 - `opening`: the customer's first message, fixed text, one per dialect;
-- `understanding_gold`: operation, slots, constraints and missing information, shared by the three dialects;
+- `replies`: a small set of fixed customer replies per dialect (section 5);
+- `understanding_gold`: operation, slots, constraints and missing information, shared by the three dialects. It covers only what the opening says;
 - `review`: reviewer, date and verdict for each variant.
 
 `expected_outputs` may stay empty when the database state or the handoff decides the task. Each empty case is checked and given a reason. A goal that requires telling the customer something must list it.
@@ -53,7 +56,7 @@ A speaker of Egyptian Arabic other than the main reviewer should check the Egypt
 ## 4. Experiment A: understanding, no tools (RQ1, to build)
 
 - **Input:** the fixed `opening`, a neutral list of the domain's operations, and an output schema. No tools, database or simulator.
-- **Output:** JSON with `operation`, `slots`, `constraints` (including negations) and `missing_info`.
+- **Output:** JSON with `operation`, `slots`, `constraints` (including negations) and `missing_info`. Every field is closed: values come from a fixed list per domain or are copied values such as an order number. Free text is never matched.
 - **Setting:** temperature 0, one call per variant and model.
 - **Primary measure, full understanding:** 1 when all four fields match the gold after the repo's Arabic normalisation, otherwise 0.
 - **Secondary:** operation accuracy, slot F1.
@@ -62,9 +65,12 @@ A speaker of Egyptian Arabic other than the main reviewer should check the Egypt
 
 ## 5. Experiment B: execution with tools (RQ2 to RQ4)
 
-- The first customer message is the fixed `opening` (**to build**; today the simulator writes it). An LLM simulator writes the later turns.
+- **The customer's words are fixed and reviewed, in every turn (to build).** The first message is the `opening`. After that, a language model only **chooses** which of the goal's `replies` to send; it writes nothing. Replies cover: give the asked detail, agree, refuse, insist once, state the fallback, "I don't know", and end the chat. The three dialects have the same replies with the same meaning.
+- **Why:** in published tests, simulated users are a poor stand-in for real ones, and the worst for speakers of non-standard English varieties ([Seshadri et al., 2026](https://arxiv.org/abs/2601.17087)). If the simulator wrote its own dialect, a gap could come from the simulator instead of the agent.
+- **Cost of this choice:** the customer is less flexible. When no reply fits, the model picks "I don't know", and that rate is reported per dialect. If it passes 10% of turns in the pilot, the replies are extended before the study.
 - **Agents:** `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`.
-- **Simulator:** `openai/gpt-oss-120b`, temperature 1.0. It is never an agent here. It is from the same family as one agent, which is reported as a limitation.
+- **Reply chooser:** `openai/gpt-oss-120b`, temperature 0. It is never an agent here. It is from the same family as one agent, which is reported as a limitation.
+- **Agent temperature:** 0.7, so that repeated trials measure the agent's own reliability. The early runs used 0 for the agent and 1.0 for the simulator, so their repeats mostly measured the simulator.
 - **Trials:** 3 per variant and agent. Full size: 42 × 3 × 2 × 3 = **756 runs**.
 - **Order:** goals in a seeded random order. The three dialects of a goal run back to back, so provider changes over time do not line up with a dialect (**to build**).
 
@@ -77,11 +83,13 @@ A speaker of Egyptian Arabic other than the main reviewer should check the Egypt
 ## 6. Pilot
 
 - 12 goals (4 per domain) × 3 dialects × `gpt-oss-20b` × 2 trials = **72 runs**.
-- It checks the harness, the token cost, the real throughput and the simulator's behaviour.
+- It checks the harness, the number of requests per run, the real throughput and the reply chooser's behaviour.
 - Pilot runs are **not** pooled with the study. Runs made before this protocol are not used in the paper's results either.
 - **Pass conditions:** no harness bug open; simulator errors in at most 10% of runs, judged by reading all 72; runs lost to infrastructure at most 5% after retries.
 
 After the pilot, the final size is written in the change log before the study starts. It may be chosen on cost only, not on which dialect did better. If it must shrink: first 3 trials become 2, then the second agent is dropped. Goals are never cut.
+
+If almost every run passes or almost every run fails in the pilot (above 95% or below 20% overall), the goals are too easy or too hard to show a gap. Their difficulty is then revised for all dialects together, and the pilot is repeated.
 
 ## 7. Analysis
 
@@ -95,7 +103,16 @@ For RQ1 and RQ2 separately:
 
 Results are also shown per model. RQ3 and RQ4 get estimates and intervals only, labelled exploratory. A mixed-effects logistic model with goal as a random effect is a robustness check. The run-level McNemar table in the current draft treats trials as independent, so it is replaced.
 
-**Expected precision:** if goal-level differences have a standard deviation of 0.35 (an assumption the pilot will check), 42 goals detect a gap of about 15 to 17 points with 80% power. Smaller gaps may be missed.
+**Expected power,** simulated with `scripts/power_sim.py` for 42 goals at the stricter Holm level (0.025). The ranges cover two assumptions on how much the gap varies between goals:
+
+| Design | 10-point gap | 15-point gap | 20-point gap |
+|---|---|---|---|
+| Execution, 2 agents × 3 trials | 50–60% | 86–92% | 98–99% |
+| Execution, 2 agents × 2 trials | 36–42% | 70–80% | 91–97% |
+| Execution, 1 agent × 3 trials | 27–35% | 56–67% | 83–90% |
+| Understanding, 4 models × 1 call | 45% | 80% | 98% |
+
+So the study can find a gap of about 15 points or more, and a 10-point gap may be missed. These figures rest on assumed difficulty and variation, which the pilot will check. The understanding row uses only the smaller variation.
 
 **Understanding against execution:** for the two agents in both experiments, a table crosses full understanding with safe completion. It is descriptive: A sees one message, B a whole dialogue.
 
@@ -116,7 +133,8 @@ Results are also shown per model. RQ3 and RQ4 get estimates and intervals only, 
 ## 10. What the paper will not claim
 
 - That it covers all Arabic dialects or all customer service.
-- That a simulated customer equals a real one.
+- That a simulated customer equals a real one, or that fixed replies cover how real customers behave.
+- That it is the first paired comparison of MSA and a dialect for tool use: a [75-pair MSA–Saudi set](https://zenodo.org/records/21796335) exists.
 - That this is the first Arabic agent benchmark.
 - That the numbers currently in `eval/results.md` show an MSA advantage: they are early, partial runs.
 
@@ -125,3 +143,4 @@ Results are also shown per model. RQ3 and RQ4 get estimates and intervals only, 
 | Date | Version | Change |
 |---|---|---|
 | 2026-12-27 | 1.0 | First fixed version |
+| 2026-12-27 | 1.1 | Before any run: customer replies are fixed text chosen by a model, not written by it; agent temperature 0.7; closed answer fields; simulated power table; floor and ceiling rule |

@@ -12,7 +12,7 @@ Updated 2026-12-27. How the study is run and analysed is fixed in [PROTOCOL.md](
 | Goals | 21 independent goals, 63 dialect variants |
 | Harness | tools, policies, simulator, resumable runner, CI |
 | Results | 56 of 252 early runs with one agent model. Stopped, and not used in the paper's results |
-| Missing | fixed opening messages, understanding test, safe completion metric, goal-level statistics, 21 more goals |
+| Missing | fixed customer messages, understanding test, safe completion metric, goal-level statistics, 21 more goals |
 
 ## 2. Steps
 
@@ -35,7 +35,16 @@ A step starts only when the one before it meets its condition. Dates are targets
 
 $0: free API tiers only, and no models run locally.
 
-The early runs used about 10,400 agent tokens and 3,600 simulator tokens each (55 runs). At that rate the 756-run study needs about **3.9M tokens per agent model** and **2.7M for the simulator**. At an assumed 200,000 tokens per model per day, that is about 20 days of quota with the two agents running side by side. The assumption is not confirmed: the pilot measures real throughput, and step 7 is re-dated from it.
+**The limit that matters is requests, not tokens.** Groq's API reported 100 requests per model per day on this account on 2026-12-27, which works out to one request every 14.4 minutes once the quota is used up.
+
+| Step | Requests needed | Days of quota |
+|---|---|---|
+| Understanding test | 126 per model, models in parallel | 2 |
+| Pilot, 72 runs | 260–525 for the agent | 3–6 |
+| Study, each agent (378 runs) | 1,350–2,750 | 14–28, agents in parallel |
+| Study, reply chooser (756 runs) | about 1,950 | 20 |
+
+These come from the 55 early runs: 3.6 to 7.3 agent requests per run (the logs do not show how many tool calls shared one request), and about 2.6 customer turns after the first. So the study needs **roughly 3 to 4 weeks** if nothing is interrupted. The pilot replaces these estimates.
 
 If time runs short, the protocol sets the order of cuts: trials, then the second agent, never goals.
 
@@ -43,7 +52,7 @@ If time runs short, the protocol sets the order of cuts: trials, then the second
 
 1. **Preprint** on OSF or arXiv, as soon as the study is complete. A preprint is not peer review and is not described as such.
 2. **Peer review:** ArabicNLP 2027 is the main target. When last checked (2026-12-22), [its site](https://arabicnlp2027.sigarab.org/) listed every date as TBD. It is rechecked monthly. ACL-family Findings is a stretch.
-3. **Journals:** JCLALP is a candidate only. Its scope, fees, indexing and acceptance of English papers must be checked first.
+3. **Journals:** [JCLALP](https://jclalp.ksaa.gov.sa/en.html) is a weak fit for now. Its page (checked 2026-12-27) asks for Arabic, takes English only "in cases that require it", and requires work not previously published in any scientific venue, which may rule out a preprint. Fees and indexing are not stated. Ask the editor before considering it.
 
 One venue at a time. Preprint, anonymity and disclosure rules are checked before each submission.
 
@@ -60,12 +69,12 @@ One venue at a time. Preprint, anonymity and disclosure rules are checked before
 |---|---|
 | Quota is slower than assumed | Measure it in the pilot, then apply the fixed order of cuts |
 | Egyptian text sounds unnatural | Review by an Egyptian speaker, or state the gap |
-| The simulator causes failures | Fixed openings, all pilot transcripts read, analysis with and without simulator errors |
+| The simulated customer causes failures or a false gap | All customer text is fixed and reviewed, all pilot transcripts are read, analysis with and without simulator errors |
 | 42 goals miss a small gap | Report intervals, and never present "not significant" as "no difference" |
 | A free model is withdrawn mid-study | Finish or restart that model completely; never mix versions |
 | Overlap with BabelArena and AURORA | Cite both, and position on dialect and local domains |
 
-## 7. Prior work and the gap (surveyed 2026-12-13)
+## 7. Prior work and the gap (surveyed 2026-12-13, extended 2026-12-27)
 
 | Work | What it is | Arabic? | Dialects? | Multi-turn user sim + DB state? |
 |---|---|---|---|---|
@@ -73,15 +82,20 @@ One venue at a time. Preprint, anonymity and disclosure rules are checked before
 | BFCL, ToolBench | single/multi-call function calling | no | – | no (BFCL multi-turn is scripted) |
 | Arabic Prompts with English Tools (arXiv 2601.05101) | BFCL translated to Arabic, machine translation with light review | MSA | no | no |
 | Nacar et al. / Arabic FC datasets (2509.20957, 2603.16901) | fine-tuning data plus single-call eval | yes | yes (5 groups) | no |
-| Moshe-ship/arabic-agent-eval (GitHub) | 51 single-turn function-calling items | yes | yes | no |
+| Moshe-ship/arabic-agent-eval (GitHub) | 51 function-calling items: 32 MSA, 10 Gulf, 3 Egyptian | yes | yes, not paired | no |
+| [Paired MSA–Saudi set](https://zenodo.org/records/21796335) (Taif University, Aug 2026) | 75 meaning-matched pairs, 5 mock tools; no results or paper found | yes | MSA and Saudi, **paired** | multi-turn or DB state not stated |
+| [AISA-ArabicFC](https://huggingface.co/datasets/TuwaiqAcademy/AISA-ArabicFC) (ArabicNLP 2026 shared task) | about 11,000 function-calling items | yes | 5 groups, pairing not stated | not stated |
 | BabelArena (Qwen, arXiv 2609.23490) | τ³-bench text tasks translated to 23 languages, including `arb_Arab` | MSA (translated) | no | yes |
 | LILT AURORA leaderboard | localized τ-style agent reliability, Arabic included | MSA (localized) | no | yes |
 | τ-bench-LILT, J-tau, SEATauBench | τ-style localizations | no Arabic | – | yes |
 
 BabelArena and LILT AURORA already run τ-style Arabic tasks, so this is not the first Arabic agent benchmark. In the works surveyed, the gap that is still open:
 
-1. No benchmark has **dialectal** Arabic users in a multi-turn, tool-using, DB-state setting: Gulf and Egyptian personas who speak the way customers actually write on WhatsApp.
-2. The existing Arabic τ-style tasks are **translations of Western domains** (US airline, US retail). None uses Gulf or Egyptian market realities: cash on delivery, national ID or Iqama verification, Hijri dates, Arabic-Indic digits, local phone formats, and installments such as Tabby or Tamara.
-3. None reports a **per-dialect breakdown**, the **handoff-to-human correctness**, or a **policy-violation rate** separate from task failure.
+1. None combines **dialect customers** with a multi-turn conversation, tools and a check of the final database state.
+2. None pairs the same task across **Gulf, Egyptian and MSA**. The closest is the MSA–Saudi set above, which has no Egyptian.
+3. None separates **understanding** the dialect from **carrying out** the task.
+4. The existing Arabic τ-style tasks are translated. None uses local details such as cash on delivery, Iqama checks or refunds to an IBAN.
+
+The MSA–Saudi set is the closest work. Look for its paper again before writing, and cite it.
 
 Sources: [arabic-agent-eval](https://github.com/Moshe-ship/arabic-agent-eval), [2601.05101](https://arxiv.org/abs/2601.05101v1), [2603.16901](https://arxiv.org/html/2603.16901v1), [2509.20957](https://arxiv.org/pdf/2509.20957), [BabelArena](https://github.com/QwenLM/BabelArena), [AURORA](https://aurora.lilt.com/), [τ-bench-LILT](https://arxiv.org/abs/2611.07203), [MAPS](https://arxiv.org/html/2505.15935v1), [SEATauBench](https://arxiv.org/pdf/2606.28715).

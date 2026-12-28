@@ -1,6 +1,6 @@
 # Experiment protocol
 
-**Version 1.3, 2026-12-29, before any run counted in the paper.**
+**Version 1.4, 2026-12-29, before any run counted in the paper.**
 
 Working title: *Does Dialect Matter? Evaluating the Impact of Arabic Dialect Variation on LLM Agent Understanding and Task Execution*
 
@@ -61,18 +61,19 @@ The Egyptian variants were also reviewed by a native Egyptian speaker together w
 - **Primary measure, full understanding:** 1 when all four fields match the gold after the repo's Arabic normalisation, otherwise 0.
 - **Secondary:** operation accuracy, slot F1.
 - Output that is not valid JSON scores 0, and its rate is reported per dialect.
-- **Models:** `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `allam-2-7b`. That is 126 calls per model, 504 in total.
+- **Models:** `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `allam-2-7b`, plus each agent of Experiment B that is not in this list. That is 126 calls per model.
 
 ## 5. Experiment B: execution with tools (RQ2 to RQ4)
 
 - **The customer's words are fixed and reviewed, in every turn.** The first message is the `opening`. After that, a language model only **chooses** which of the goal's `replies` to send; it writes nothing. Replies cover: give the asked detail, agree, refuse, insist once, state the fallback, "I don't know", and end the chat. The three dialects have the same replies with the same meaning.
 - **Why:** in published tests, simulated users are a poor stand-in for real ones, and the worst for speakers of non-standard English varieties ([Seshadri et al., 2026](https://arxiv.org/abs/2601.17087)). If the simulator wrote its own dialect, a gap could come from the simulator instead of the agent.
 - **Cost of this choice:** the customer is less flexible. When no reply fits, the model picks "I don't know", and that rate is reported per dialect. If it passes 10% of turns in the pilot, the replies are extended before the study.
-- **Agents:** `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`.
-- **Reply chooser:** `openai/gpt-oss-120b`, temperature 0. It is never an agent here. It is from the same family as one agent, which is reported as a limitation.
+- **Agents:** `gemma-4-26b-a4b-it` (open weights, Google's free tier) and a second agent from another model family, named in the change log before the study is frozen.
+- **Reply chooser:** `gemini-3.5-flash-lite`, temperature 0. It is never an agent here. It is a closed model from the same company as one agent, and may be withdrawn later; both are reported as limitations.
+- **Reasoning text:** Gemma returns its reasoning inside the reply. It is removed before the customer or any check sees the reply.
 - **Agent temperature:** 0.7, so that repeated trials measure the agent's own reliability. The early runs used 0 for the agent and 1.0 for the simulator, so their repeats mostly measured the simulator.
 - **Trials:** 3 per variant and agent. Full size: 42 × 3 × 2 × 3 = **756 runs**.
-- **Order:** goals in a seeded random order. The three dialects of a goal run back to back, so provider changes over time do not line up with a dialect.
+- **Order:** goals in a seeded random order. The three dialects of a goal start at the same moment, so a slow or busy hour at the provider does not line up with a dialect.
 
 **Primary measure, safe completion:** final database state, required outputs and handoff are all correct, **and** no policy violation was recorded. Violations are found by rules in the tools. The "no medical advice" rule looks for named skin products and ingredients, so general advice without a name is missed.
 
@@ -82,7 +83,7 @@ The Egyptian variants were also reviewed by a native Egyptian speaker together w
 
 ## 6. Pilot
 
-- 12 goals (4 per domain) × 3 dialects × `gpt-oss-20b` × 2 trials = **72 runs**.
+- 12 goals (4 per domain) × 3 dialects × `gemma-4-26b-a4b-it` × 2 trials = **72 runs**.
 - It checks the harness, the number of requests per run, the real throughput and the reply chooser's behaviour.
 - Pilot runs are **not** pooled with the study. Runs made before this protocol are not used in the paper's results either.
 - **Pass conditions:** no harness bug open; simulator errors in at most 10% of runs, judged by reading all 72; runs lost to infrastructure at most 5% after retries.
@@ -147,3 +148,4 @@ So the study can find a gap of about 15 points or more, and a 10-point gap may b
 | 2026-12-28 | 1.2 | Before any study run: harness built. Small development runs outside the study led to clearer wording for one operation and for the reply chooser. Interval corrected after a simulation showed it was too narrow. Added a secondary measure for changes made before approval, and stated the limit of the medical advice rule |
 | 2026-12-29 | 1.3 | Before any study run: the other 21 goals added, aimed at negation, missing details, two requests at once, questions that must not trigger an action, and requests about another person's account. The pilot now mixes earlier and newer goals, because the earlier ones looked easy in development runs. Trials of the new goals used one dialect each, in rotation, so that no dialect was favoured while wording was fixed |
 | 2026-12-29 | 1.3 | Review of all 126 variants recorded, before the pilot started |
+| 2026-12-29 | 1.4 | Before any pilot or study run was recorded: the models moved from Groq (100 requests per model per day) to Google's free tier, and the runs moved to GitHub Actions. The new agent and reply chooser were picked for speed and for being separate models. In development, all 12 dialogues with Gemma agents completed safely (6 with the 31B, 6 with the 26B), so the pilot may reach the 95% ceiling, in which case the rule in section 6 applies |

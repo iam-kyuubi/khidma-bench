@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       phase: { type: choice, options: [dev, pilot], default: dev }
-      model: { type: string, default: gemma-4-31b-it }
-      user_model: { type: string, default: gemma-4-26b-a4b-it }
+      model: { type: string, default: gemma-4-26b-a4b-it }
+      user_model: { type: string, default: gemini-3.5-flash-lite }
       trials: { type: string, default: "1" }
       ids: { type: string, description: "dev only: comma-separated task ids", default: "" }
 permissions:

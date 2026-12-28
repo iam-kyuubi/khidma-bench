@@ -35,7 +35,9 @@ A step starts only when the one before it meets its condition. Dates are targets
 
 $0: free API tiers only, and no models run locally.
 
-**The limit that matters is requests, not tokens.** Groq's API reported 100 requests per model per day on this account on 2026-12-27, which works out to one request every 14.4 minutes once the quota is used up.
+**Since 2026-12-29 the execution runs use Google's free tier on GitHub Actions.** The pilot will show the real pace there. The table below is the older Groq estimate, still valid for models run on Groq.
+
+Groq's API reported 100 requests per model per day on this account on 2026-12-27, which works out to one request every 14.4 minutes once the quota is used up.
 
 | Step | Requests needed | Days of quota |
 |---|---|---|

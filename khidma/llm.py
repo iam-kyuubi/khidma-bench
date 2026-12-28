@@ -103,7 +103,7 @@ def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
                 raise LLMError(f"network: {e!r}") from e
             time.sleep(2 ** min(attempt, 5))
             continue
-        _log(model, f"{r.status_code} {'' if r.status_code == 200 else r.text[:300]!r}", t0)
+        _log(model, f"{r.status_code} {'' if r.status_code == 200 else r.text[:900]!r}", t0)
         if r.status_code in (429, 500, 502, 503) and attempt < retries:
             try:
                 wait = float(r.headers.get("retry-after") or 2 ** min(attempt, 6))

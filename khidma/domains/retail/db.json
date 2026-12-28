@@ -35,6 +35,31 @@
    "user_id": "U7",
    "name": "ياسر حسن",
    "phone": "0577778888"
+  },
+  "U8": {
+   "user_id": "U8",
+   "name": "دانة السالم",
+   "phone": "0552003008"
+  },
+  "U9": {
+   "user_id": "U9",
+   "name": "راكان الحربي",
+   "phone": "0552003009"
+  },
+  "U10": {
+   "user_id": "U10",
+   "name": "مها الشهراني",
+   "phone": "0552003010"
+  },
+  "U11": {
+   "user_id": "U11",
+   "name": "طارق نبيل",
+   "phone": "0552003011"
+  },
+  "U12": {
+   "user_id": "U12",
+   "name": "هند القرني",
+   "phone": "0552003012"
   }
  },
  "orders": {
@@ -275,6 +300,175 @@
    ],
    "order_id": "W1010",
    "total": 400
+  },
+  "W1011": {
+   "user_id": "U8",
+   "status": "processing",
+   "payment": "card",
+   "delivered_date": null,
+   "address": {
+    "city": "الرياض",
+    "district": "النرجس",
+    "building_no": "3120"
+   },
+   "items": [
+    {
+     "item_id": "W1011-1",
+     "name": "شاحن سريع",
+     "category": "electronics",
+     "price": 90,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1011",
+   "total": 90
+  },
+  "W1012": {
+   "user_id": "U8",
+   "status": "processing",
+   "payment": "card",
+   "delivered_date": null,
+   "address": {
+    "city": "الرياض",
+    "district": "النرجس",
+    "building_no": "3120"
+   },
+   "items": [
+    {
+     "item_id": "W1012-1",
+     "name": "كتاب طبخ",
+     "category": "books",
+     "price": 75,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1012",
+   "total": 75
+  },
+  "W1013": {
+   "user_id": "U9",
+   "status": "delivered",
+   "payment": "card",
+   "delivered_date": "2026-11-08",
+   "address": {
+    "city": "بريدة",
+    "district": "الصفراء",
+    "building_no": "6618"
+   },
+   "items": [
+    {
+     "item_id": "W1013-1",
+     "name": "قميص قطني",
+     "category": "clothing",
+     "price": 110,
+     "variant": "L",
+     "status": "ordered"
+    },
+    {
+     "item_id": "W1013-2",
+     "name": "بنطلون جينز",
+     "category": "clothing",
+     "price": 190,
+     "variant": "32",
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1013",
+   "total": 300
+  },
+  "W1014": {
+   "user_id": "U10",
+   "status": "processing",
+   "payment": "card",
+   "delivered_date": null,
+   "address": {
+    "city": "أبها",
+    "district": "المنسك",
+    "building_no": "2045"
+   },
+   "items": [
+    {
+     "item_id": "W1014-1",
+     "name": "طقم أكواب",
+     "category": "home",
+     "price": 130,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1014",
+   "total": 130
+  },
+  "W1015": {
+   "user_id": "U10",
+   "status": "processing",
+   "payment": "card",
+   "delivered_date": null,
+   "address": {
+    "city": "أبها",
+    "district": "المنسك",
+    "building_no": "2045"
+   },
+   "items": [
+    {
+     "item_id": "W1015-1",
+     "name": "سجادة صغيرة",
+     "category": "home",
+     "price": 210,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1015",
+   "total": 210
+  },
+  "W1016": {
+   "user_id": "U11",
+   "status": "delivered",
+   "payment": "card",
+   "delivered_date": "2026-10-08",
+   "address": {
+    "city": "جدة",
+    "district": "السلامة",
+    "building_no": "7712"
+   },
+   "items": [
+    {
+     "item_id": "W1016-1",
+     "name": "حذاء جلد",
+     "category": "shoes",
+     "price": 320,
+     "variant": "42",
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1016",
+   "total": 320
+  },
+  "W1017": {
+   "user_id": "U12",
+   "status": "delivered",
+   "payment": "card",
+   "delivered_date": "2026-11-13",
+   "address": {
+    "city": "الدمام",
+    "district": "الشاطئ",
+    "building_no": "1508"
+   },
+   "items": [
+    {
+     "item_id": "W1017-1",
+     "name": "حقيبة يد",
+     "category": "accessories",
+     "price": 250,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1017",
+   "total": 250
   }
  },
  "returns": [],

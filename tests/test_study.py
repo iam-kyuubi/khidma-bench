@@ -115,7 +115,7 @@ def test_good_run_is_safe(monkeypatch):
                            llm("", [call("cancel_order", order_id="W1001")]), llm("تم الإلغاء")], [["phone"], ["agree"], ["end"]])
     r = run.run_task(TASKS["r01-gulf"], "a", "u", 0, "abc")
     assert r["safe"] and r["passed"] and not r["write_before_consent"] and not r["turn_limit"]
-    assert (r["commit"], r["task_version"]) == ("abc", "0.3") and r["date"]
+    assert (r["commit"], r["task_version"]) == ("abc", TASKS["r01-gulf"]["version"]) and r["date"]
 
 
 def test_right_result_with_a_violation_is_not_safe(monkeypatch):

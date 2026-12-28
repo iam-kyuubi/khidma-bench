@@ -9,7 +9,8 @@
     "date"
    ],
    [
-    "time"
+    "time",
+    "earliest_time"
    ]
   ],
   "reschedule_appointment": [
@@ -38,6 +39,18 @@
    "describes dangerous symptoms happening now; use this alone even if they also ask for an appointment",
    [],
    []
+  ],
+  "ask_availability": [
+   "only asks when a doctor is free; not a request to book",
+   [
+    "doctor"
+   ],
+   []
+  ],
+  "ask_for_human": [
+   "asks to talk to a person",
+   [],
+   []
   ]
  },
  "slots": {
@@ -58,11 +71,15 @@
   "current_date": "YYYY-MM-DD",
   "new_date": "YYYY-MM-DD",
   "time": "HH:MM, 24-hour",
-  "new_time": "HH:MM, 24-hour"
+  "new_time": "HH:MM, 24-hour",
+  "earliest_time": "HH:MM, 24-hour, when the customer accepts any time after a given hour"
  },
  "constraints": {
   "first_morning_slot": "wants the first free morning slot",
   "do_not_cancel": "says they do not want to cancel",
-  "first_visit": "says it is their first visit"
+  "first_visit": "says it is their first visit",
+  "keep_other_appointment": "says another appointment must stay as it is",
+  "do_not_act_yet": "says they are only asking and nothing should be done now",
+  "appointment_of_other_person": "says the appointment belongs to someone else"
  }
 }

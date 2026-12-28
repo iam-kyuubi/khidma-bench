@@ -48,6 +48,14 @@
     "order_id"
    ],
    []
+  ],
+  "return_question": [
+   "only asks what would happen if they returned an item; not a request to return it",
+   [
+    "order_id",
+    "item"
+   ],
+   []
   ]
  },
  "slots": {
@@ -60,7 +68,13 @@
    "phone_case",
    "dress",
    "shirt",
+   "trousers",
    "hoodie",
+   "bag",
+   "smartwatch",
+   "blender",
+   "charger",
+   "book",
    "other"
   ],
   "new_variant": "size or colour as written",
@@ -74,6 +88,9 @@
   "item_opened": "says an item was opened or used",
   "paid_cash_on_delivery": "says they paid cash on delivery",
   "asks_refund_amount": "asks how much will be refunded",
-  "asks_refund_method": "asks how the refund will be paid"
+  "asks_refund_method": "asks how the refund will be paid",
+  "keep_other_item": "says another item or order must not be touched at all",
+  "do_not_cancel": "says a named order must not be cancelled, though something else about it changes",
+  "do_not_act_yet": "says they are only asking and nothing should be done now"
  }
 }

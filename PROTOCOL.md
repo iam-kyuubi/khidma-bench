@@ -1,6 +1,6 @@
 # Experiment protocol
 
-**Version 1.2, 2026-12-28, before any run counted in the paper.**
+**Version 1.3, 2026-12-29, before any run counted in the paper.**
 
 Working title: *Does Dialect Matter? Evaluating the Impact of Arabic Dialect Variation on LLM Agent Understanding and Task Execution*
 
@@ -22,7 +22,7 @@ All tests are two-sided. We do not assume that MSA does better. A result with no
 - **Domains:** retail, clinic, telecom. All fictional, in a Saudi setting.
 - **Dialects:** Gulf, Egyptian, MSA.
 - **Unit of analysis:** the independent **goal**. The three dialect variants of a goal are one matched set, never three samples. Trials and models are repeated measures on a goal.
-- **Size:** 42 goals, 14 per domain, so 126 variants. The repo has 21 goals today, with fixed texts awaiting review; 21 are to be written.
+- **Size:** 42 goals, 14 per domain, so 126 variants. All are written; the second half awaits review.
 - **Task types**, set for each goal before any run: *simple write*, *multi-step write*, *refusal or policy limit*, *handoff*, *information only*.
 
 The opening states the whole request, as a customer would. Conditions that depend on the agent's answer ("if they refuse, accept an exchange") stay in the replies.
@@ -145,3 +145,4 @@ So the study can find a gap of about 15 points or more, and a 10-point gap may b
 | 2026-12-27 | 1.0 | First fixed version |
 | 2026-12-27 | 1.1 | Before any run: customer replies are fixed text chosen by a model, not written by it; agent temperature 0.7; closed answer fields; simulated power table; floor and ceiling rule |
 | 2026-12-28 | 1.2 | Before any study run: harness built. Small development runs outside the study led to clearer wording for one operation and for the reply chooser. Interval corrected after a simulation showed it was too narrow. Added a secondary measure for changes made before approval, and stated the limit of the medical advice rule |
+| 2026-12-29 | 1.3 | Before any study run: the other 21 goals added, aimed at negation, missing details, two requests at once, questions that must not trigger an action, and requests about another person's account. The pilot now mixes earlier and newer goals, because the earlier ones looked easy in development runs. Trials of the new goals used one dialect each, in rotation, so that no dialect was favoured while wording was fixed |

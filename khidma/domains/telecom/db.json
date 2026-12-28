@@ -77,6 +77,41 @@
    "customer_id": "C8",
    "name": "منال وليد",
    "national_id": "2088888888"
+  },
+  "C9": {
+   "customer_id": "C9",
+   "name": "سعد الحارثي",
+   "national_id": "1099999991"
+  },
+  "C10": {
+   "customer_id": "C10",
+   "name": "ناصر العتيبي",
+   "national_id": "1099999992"
+  },
+  "C11": {
+   "customer_id": "C11",
+   "name": "إيمان فؤاد",
+   "national_id": "2099999993"
+  },
+  "C12": {
+   "customer_id": "C12",
+   "name": "عادل الزهراني",
+   "national_id": "1099999994"
+  },
+  "C13": {
+   "customer_id": "C13",
+   "name": "لينا قاسم",
+   "national_id": "2099999995"
+  },
+  "C14": {
+   "customer_id": "C14",
+   "name": "حمد المري",
+   "national_id": "1099999996"
+  },
+  "C15": {
+   "customer_id": "C15",
+   "name": "بدور السلمي",
+   "national_id": "1099999997"
   }
  },
  "lines": {
@@ -156,6 +191,90 @@
    "addons": [],
    "roaming": false,
    "msisdn": "0501000007"
+  },
+  "0501000008": {
+   "customer_id": "C9",
+   "plan_id": "PLUS",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000008"
+  },
+  "0501000009": {
+   "customer_id": "C10",
+   "plan_id": "PLUS",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000009"
+  },
+  "0501000019": {
+   "customer_id": "C10",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000019"
+  },
+  "0501000010": {
+   "customer_id": "C11",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 75,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000010"
+  },
+  "0501000011": {
+   "customer_id": "C12",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [
+    "INTL_60"
+   ],
+   "roaming": false,
+   "msisdn": "0501000011",
+   "last_bill": {
+    "plan": 99,
+    "addon_INTL_60": 35,
+    "total": 134
+   }
+  },
+  "0501000012": {
+   "customer_id": "C13",
+   "plan_id": "PLUS",
+   "status": "active",
+   "balance_due": 380,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000012",
+   "last_bill": {
+    "plan": 149,
+    "international_calls": 231,
+    "total": 380
+   }
+  },
+  "0501000013": {
+   "customer_id": "C14",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000013"
+  },
+  "0501000014": {
+   "customer_id": "C15",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 120,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000014"
   }
  }
 }

@@ -49,6 +49,13 @@
    [
     "bill_amount"
    ]
+  ],
+  "ask_bill": [
+   "asks why a bill is a certain amount, without asking to remove a charge",
+   [
+    "bill_amount"
+   ],
+   []
   ]
  },
  "slots": {
@@ -76,10 +83,11 @@
    "other"
   ],
   "bill_amount": "digits",
-  "other_line": "phone number, only when the line belongs to someone else"
+  "other_line": "phone number of the line the request is about, if the message gives one"
  },
  "constraints": {
-  "asks_price": "asks what a named plan or bundle costs",
-  "line_not_in_own_name": "says the line is not in their name"
+  "asks_price": "asks what a plan or bundle costs",
+  "line_not_in_own_name": "says the line is not in their name",
+  "keep_current_plan": "says their plan must not change"
  }
 }

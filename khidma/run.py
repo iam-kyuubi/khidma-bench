@@ -28,7 +28,7 @@ AGENT_TEMPERATURE = 0.7
 ORDER_SEED = 2027
 DOMAINS = ["retail", "clinic", "telecom"]
 DIALECTS = ["gulf", "egy", "msa"]
-PILOT_GOALS = {"r02", "r05", "r06", "r07", "c01", "c03", "c04", "c05", "t01", "t03", "t05", "t06"}
+PILOT_GOALS = {"r02", "r07", "r12", "r14", "c03", "c05", "c08", "c12", "t03", "t06", "t11", "t13"}
 
 
 def load_tasks(domains: list[str] | None = None) -> list[dict]:

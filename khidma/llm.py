@@ -36,11 +36,23 @@ class MalformedToolCall(RuntimeError):
     This is an agent failure, not an infrastructure error."""
 
 
-def _key() -> str:
+GOOGLE_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+
+def _google(model: str) -> bool:
+    """Google's free tier serves these models, unless .env points every model at one endpoint."""
+    return model.startswith(("gemma-", "gemini-")) and not os.getenv("LLM_BASE_URL")
+
+
+def _key(model: str) -> str:
+    if _google(model):
+        return os.getenv("GEMINI_API_KEY", "")
     return os.getenv("LLM_API_KEY") or os.getenv("GROQ_API_KEY") or ""
 
 
-def _base() -> str:
+def _base(model: str) -> str:
+    if _google(model):
+        return GOOGLE_BASE
     return os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
 
 
@@ -59,7 +71,7 @@ def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
     body: dict = {"model": model, "temperature": temperature, "messages": messages}
     if tools:
         body["tools"] = tools
-    key = hashlib.sha256(json.dumps([_base(), body, seed_tag], ensure_ascii=False,
+    key = hashlib.sha256(json.dumps([_base(model), body, seed_tag], ensure_ascii=False,
                                     sort_keys=True).encode()).hexdigest()
     cfile = _cache_dir() / f"{key}.json"
     if cfile.exists():
@@ -68,8 +80,8 @@ def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
     r = None
     for attempt in range(retries + 1):
         try:
-            r = httpx.post(f"{_base()}/chat/completions", json=body, timeout=timeout,
-                           headers={"Authorization": f"Bearer {_key()}"})
+            r = httpx.post(f"{_base(model)}/chat/completions", json=body, timeout=timeout,
+                           headers={"Authorization": f"Bearer {_key(model)}"})
         except httpx.HTTPError as e:
             if attempt == retries:
                 raise LLMError(f"network: {e!r}") from e

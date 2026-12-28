@@ -1,0 +1,51 @@
+name: run
+# Started by hand only. Finished dialogues are committed, so a new start continues where the last one stopped.
+on:
+  workflow_dispatch:
+    inputs:
+      phase: { type: choice, options: [dev, pilot], default: dev }
+      model: { type: string, default: gemma-4-31b-it }
+      user_model: { type: string, default: gemma-4-26b-a4b-it }
+      trials: { type: string, default: "1" }
+      ids: { type: string, description: "dev only: comma-separated task ids", default: "" }
+permissions:
+  contents: write
+concurrency: { group: run, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PHASE: ${{ inputs.phase }}
+      MODEL: ${{ inputs.model }}
+      USER_MODEL: ${{ inputs.user_model }}
+      TRIALS: ${{ inputs.trials }}
+      IDS: ${{ inputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Run
+        timeout-minutes: 330
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          [ -n "$GEMINI_API_KEY" ] || { echo "::error::Add the GEMINI_API_KEY secret first"; exit 1; }
+          python -m khidma.run --phase "$PHASE" --model "$MODEL" --user-model "$USER_MODEL" --trials "$TRIALS" --ids "$IDS"
+      - name: Keep development transcripts out of the repository
+        if: always() && inputs.phase == 'dev'
+        uses: actions/upload-artifact@v4
+        with: { name: dev, path: .cache/dev, include-hidden-files: true, if-no-files-found: ignore }
+      - name: Commit finished dialogues
+        if: always() && inputs.phase != 'dev'
+        run: |
+          python scripts/make_paper_assets.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eval/study eval/study.md paper/tables
+          git diff --cached --quiet && exit 0
+          git commit -m "Add $PHASE runs"
+          git pull --rebase origin main
+          git push

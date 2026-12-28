@@ -160,6 +160,19 @@ def test_phases_do_not_share_cached_replies(monkeypatch):
     assert len(paths) == 3
 
 
+def test_each_model_goes_to_its_provider_with_its_own_key(monkeypatch):
+    from khidma import llm as client
+    for k in ("LLM_BASE_URL", "LLM_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "google")
+    monkeypatch.setenv("GROQ_API_KEY", "groq")
+    assert (client._base("gemma-4-31b-it"), client._key("gemma-4-31b-it")) == (client.GOOGLE_BASE, "google")
+    assert "groq.com" in client._base("openai/gpt-oss-20b") and client._key("openai/gpt-oss-20b") == "groq"
+    monkeypatch.setenv("LLM_BASE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("LLM_API_KEY", "local")
+    assert (client._base("gemma-4-31b-it"), client._key("gemma-4-31b-it")) == ("http://localhost:11434/v1", "local")
+
+
 # --- understanding
 
 def test_first_json_skips_reasoning_and_fences():

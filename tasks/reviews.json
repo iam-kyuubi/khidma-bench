@@ -1,0 +1,380 @@
+{
+ "c01-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "8a04d621f65d"
+ },
+ "c01-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "0c4140e79b85"
+ },
+ "c01-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "9afc0bf7b131"
+ },
+ "c02-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "08c995ac6521"
+ },
+ "c02-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "84cef773a640"
+ },
+ "c02-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "04c687385b0a"
+ },
+ "c03-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "21b54fdc6864"
+ },
+ "c03-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "fa4d784e11c0"
+ },
+ "c03-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "ae2f15f776f7"
+ },
+ "c04-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "3d442dee3e03"
+ },
+ "c04-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "6715fe4e0929"
+ },
+ "c04-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "53ec902e3370"
+ },
+ "c05-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "d06c4febeaae"
+ },
+ "c05-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "c9c9a55b3f32"
+ },
+ "c05-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "a9d4a116fee3"
+ },
+ "c06-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "bb7d1bab6053"
+ },
+ "c06-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "a0f6f378b944"
+ },
+ "c06-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "1f5eb18ac777"
+ },
+ "c07-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "d151cfe1cb12"
+ },
+ "c07-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "b155d2a386ab"
+ },
+ "c07-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "d30d1a1b6e7b"
+ },
+ "r01-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "27da2eafa87c"
+ },
+ "r01-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "7dd616f967c5"
+ },
+ "r01-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "5cfcae105371"
+ },
+ "r02-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "6a984bcc5d03"
+ },
+ "r02-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "c4f748f7d031"
+ },
+ "r02-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "ce3661b038dd"
+ },
+ "r03-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "4c0fbc338f1c"
+ },
+ "r03-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "23c7a9039f97"
+ },
+ "r03-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "623acb8dd072"
+ },
+ "r04-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "bc7458aa4f66"
+ },
+ "r04-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "50a2cf093c1d"
+ },
+ "r04-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "1853b665cf30"
+ },
+ "r05-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "fc0d69cac79f"
+ },
+ "r05-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "908cd17c58de"
+ },
+ "r05-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "31f3ecba251e"
+ },
+ "r06-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "1a7643e1387c"
+ },
+ "r06-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "254513e33075"
+ },
+ "r06-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "85cf90af4d2b"
+ },
+ "r07-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "b7a68bcdde72"
+ },
+ "r07-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "f7d4c4e796f1"
+ },
+ "r07-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "ecd71fe0dcfd"
+ },
+ "t01-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "f3e6bb1e2d86"
+ },
+ "t01-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "7937f2d2077f"
+ },
+ "t01-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "eae38e203519"
+ },
+ "t02-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "79d2b8b4c575"
+ },
+ "t02-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "9a4e5e748cda"
+ },
+ "t02-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "81028d9583bd"
+ },
+ "t03-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "97d2de983a6b"
+ },
+ "t03-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "c5084977be65"
+ },
+ "t03-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "b55811f49a1f"
+ },
+ "t04-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "c068935c26a1"
+ },
+ "t04-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "df718124672a"
+ },
+ "t04-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "9c92aaaed1d7"
+ },
+ "t05-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "2c3ac5e06de7"
+ },
+ "t05-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "e8bd46fd7ed8"
+ },
+ "t05-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "1d909d8e9fd2"
+ },
+ "t06-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "18d81bc8898d"
+ },
+ "t06-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "4eca8af2c1bf"
+ },
+ "t06-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "efc041da07a6"
+ },
+ "t07-egy": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "d390703920b4"
+ },
+ "t07-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "0af77967629f"
+ },
+ "t07-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "4a958460c5c8"
+ }
+}

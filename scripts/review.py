@@ -45,7 +45,7 @@ def main() -> None:
     ap.add_argument("action", nargs="?", choices=["approve"])
     ap.add_argument("which", nargs="*")
     ap.add_argument("--reviewer")
-    a = ap.parse_args()
+    a = ap.parse_intermixed_args()
     if a.action:
         if not a.reviewer or not a.which:
             ap.error("approve needs --reviewer and at least one id")

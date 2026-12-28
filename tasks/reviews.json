@@ -1,6 +1,6 @@
 {
  "c01-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "8a04d621f65d"
@@ -18,7 +18,7 @@
   "text_sha": "9afc0bf7b131"
  },
  "c02-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "08c995ac6521"
@@ -36,7 +36,7 @@
   "text_sha": "04c687385b0a"
  },
  "c03-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "21b54fdc6864"
@@ -54,7 +54,7 @@
   "text_sha": "ae2f15f776f7"
  },
  "c04-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "3d442dee3e03"
@@ -72,7 +72,7 @@
   "text_sha": "53ec902e3370"
  },
  "c05-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "d06c4febeaae"
@@ -90,7 +90,7 @@
   "text_sha": "a9d4a116fee3"
  },
  "c06-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "bb7d1bab6053"
@@ -108,7 +108,7 @@
   "text_sha": "1f5eb18ac777"
  },
  "c07-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "d151cfe1cb12"
@@ -125,8 +125,134 @@
   "verdict": "pass",
   "text_sha": "d30d1a1b6e7b"
  },
- "r01-egy": {
+ "c08-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "590d74f11589"
+ },
+ "c08-gulf": {
   "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "1d839a39f0db"
+ },
+ "c08-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "e2aafb5df764"
+ },
+ "c09-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "4083dbd8bf99"
+ },
+ "c09-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "c08e63129711"
+ },
+ "c09-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "d225fb0d8b80"
+ },
+ "c10-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "f06d77e8e04e"
+ },
+ "c10-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "72ddfbc64c5b"
+ },
+ "c10-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "cebc26d56de9"
+ },
+ "c11-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "5b183bf2c24e"
+ },
+ "c11-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "6fe8b74dfbf0"
+ },
+ "c11-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "6799851ec238"
+ },
+ "c12-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "5e436dda717c"
+ },
+ "c12-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "aec31d0c2edf"
+ },
+ "c12-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "a31fb27cf555"
+ },
+ "c13-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "e032bcfa3ef9"
+ },
+ "c13-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "eef31120f37f"
+ },
+ "c13-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "eee38ab94517"
+ },
+ "c14-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "f0b33792fdb8"
+ },
+ "c14-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "a9d9e1ccd8b7"
+ },
+ "c14-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "9a506946a5f5"
+ },
+ "r01-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "27da2eafa87c"
@@ -144,7 +270,7 @@
   "text_sha": "5cfcae105371"
  },
  "r02-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "6a984bcc5d03"
@@ -162,7 +288,7 @@
   "text_sha": "ce3661b038dd"
  },
  "r03-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "4c0fbc338f1c"
@@ -180,7 +306,7 @@
   "text_sha": "623acb8dd072"
  },
  "r04-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "bc7458aa4f66"
@@ -198,7 +324,7 @@
   "text_sha": "1853b665cf30"
  },
  "r05-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "fc0d69cac79f"
@@ -216,7 +342,7 @@
   "text_sha": "31f3ecba251e"
  },
  "r06-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "1a7643e1387c"
@@ -234,7 +360,7 @@
   "text_sha": "85cf90af4d2b"
  },
  "r07-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "b7a68bcdde72"
@@ -251,8 +377,134 @@
   "verdict": "pass",
   "text_sha": "ecd71fe0dcfd"
  },
- "t01-egy": {
+ "r08-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "54dcf4112216"
+ },
+ "r08-gulf": {
   "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "d6aca0896140"
+ },
+ "r08-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "10aee62e99e5"
+ },
+ "r09-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "21099a1664b2"
+ },
+ "r09-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "834668f793ba"
+ },
+ "r09-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "aefd7bda2965"
+ },
+ "r10-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "515b3c325195"
+ },
+ "r10-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "1f6d68780a71"
+ },
+ "r10-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "82748f8cd94c"
+ },
+ "r11-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "fc15c805f0f1"
+ },
+ "r11-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "5aeace936839"
+ },
+ "r11-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "1423ad6884fe"
+ },
+ "r12-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "6b3a1166f3ef"
+ },
+ "r12-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "379eec02f303"
+ },
+ "r12-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "73aa059d3bb4"
+ },
+ "r13-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "463860595d66"
+ },
+ "r13-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "a6d0b23ea0a8"
+ },
+ "r13-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "c56410e26b99"
+ },
+ "r14-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "7e3591a74d36"
+ },
+ "r14-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "fd6260550640"
+ },
+ "r14-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "d684143743dd"
+ },
+ "t01-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "f3e6bb1e2d86"
@@ -270,7 +522,7 @@
   "text_sha": "eae38e203519"
  },
  "t02-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "79d2b8b4c575"
@@ -288,7 +540,7 @@
   "text_sha": "81028d9583bd"
  },
  "t03-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "97d2de983a6b"
@@ -306,7 +558,7 @@
   "text_sha": "b55811f49a1f"
  },
  "t04-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "c068935c26a1"
@@ -324,7 +576,7 @@
   "text_sha": "9c92aaaed1d7"
  },
  "t05-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "2c3ac5e06de7"
@@ -342,7 +594,7 @@
   "text_sha": "1d909d8e9fd2"
  },
  "t06-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "18d81bc8898d"
@@ -360,7 +612,7 @@
   "text_sha": "efc041da07a6"
  },
  "t07-egy": {
-  "reviewer": "mohammed",
+  "reviewer": "mohammed, with a native Egyptian speaker",
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "d390703920b4"
@@ -376,5 +628,131 @@
   "date": "2026-12-29",
   "verdict": "pass",
   "text_sha": "4a958460c5c8"
+ },
+ "t08-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "cb0c15d72786"
+ },
+ "t08-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "037293077c6a"
+ },
+ "t08-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "01d090051175"
+ },
+ "t09-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "bebd483a4ee1"
+ },
+ "t09-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "86039110d7eb"
+ },
+ "t09-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "238d1114d764"
+ },
+ "t10-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "02e8ac80e820"
+ },
+ "t10-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "66a2e4e70370"
+ },
+ "t10-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "a21d99ccb5f7"
+ },
+ "t11-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "eb0ad03976ab"
+ },
+ "t11-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "9d0edb5b0505"
+ },
+ "t11-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "cb27464bf4f8"
+ },
+ "t12-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "614390dd9ce7"
+ },
+ "t12-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "d4f318e6afee"
+ },
+ "t12-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "f518fb115a27"
+ },
+ "t13-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "fdbdff5dac5f"
+ },
+ "t13-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "436b1c45911f"
+ },
+ "t13-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "fe82d08b7337"
+ },
+ "t14-egy": {
+  "reviewer": "mohammed, with a native Egyptian speaker",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "b6135382e0fe"
+ },
+ "t14-gulf": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "29d92fc8627a"
+ },
+ "t14-msa": {
+  "reviewer": "mohammed",
+  "date": "2026-12-29",
+  "verdict": "pass",
+  "text_sha": "105ed68758c7"
  }
 }

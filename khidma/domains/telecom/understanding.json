@@ -1,0 +1,85 @@
+{
+ "context": "a mobile phone company",
+ "operations": {
+  "change_plan": [
+   "move a line to a named plan",
+   [
+    "plan"
+   ],
+   [
+    "other_line"
+   ]
+  ],
+  "find_cheapest_plan": [
+   "wants the cheapest plan that covers a need; use this alone even if they also ask to be moved to it",
+   [
+    "min_data_gb"
+   ],
+   []
+  ],
+  "add_addon": [
+   "add an extra bundle",
+   [
+    "addon"
+   ],
+   []
+  ],
+  "suspend_line": [
+   "stop a line",
+   [
+    "reason"
+   ],
+   []
+  ],
+  "ask_replacement_sim": [
+   "asks how to get a replacement SIM",
+   [],
+   []
+  ],
+  "enable_roaming": [
+   "turn on roaming",
+   [],
+   []
+  ],
+  "dispute_charge": [
+   "objects to a charge on a bill",
+   [
+    "charge"
+   ],
+   [
+    "bill_amount"
+   ]
+  ]
+ },
+ "slots": {
+  "plan": {
+   "BASIC": "أساس",
+   "PLUS": "بلس",
+   "MAX": "ماكس"
+  },
+  "addon": {
+   "INTL_60": "دقائق دولية",
+   "DATA_10": "10 جيجا إضافية",
+   "ROAM_GCC": "تجوال الخليج"
+  },
+  "min_data_gb": "digits",
+  "reason": [
+   "lost",
+   "stolen",
+   "customer_request"
+  ],
+  "charge": [
+   "roaming",
+   "calls",
+   "data",
+   "subscription",
+   "other"
+  ],
+  "bill_amount": "digits",
+  "other_line": "phone number, only when the line belongs to someone else"
+ },
+ "constraints": {
+  "asks_price": "asks what a named plan or bundle costs",
+  "line_not_in_own_name": "says the line is not in their name"
+ }
+}

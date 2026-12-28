@@ -4,7 +4,8 @@
 set -euo pipefail
 REF=${1:-HEAD}
 ROOT=$(git rev-parse --show-toplevel)
-GATE=${EVAL_GATE_DIR:-$ROOT/../arabic-eval-gate}
+GATE=${EVAL_GATE_DIR:-$ROOT/.cache/arabic-eval-gate}
+[ -d "$GATE" ] || git clone -q --depth 1 --branch v1 https://github.com/iam-kyuubi/arabic-eval-gate "$GATE"
 TMP=$(mktemp -d)
 trap 'git -C "$ROOT" worktree remove --force "$TMP" >/dev/null 2>&1 || true' EXIT
 git -C "$ROOT" worktree add -q "$TMP" "$REF"
@@ -12,10 +13,12 @@ cd "$TMP"
 export PYTHONIOENCODING=utf-8 PYTHONUTF8=1
 echo "== tests + gold replay";        python -m pytest -q
 echo "== results regenerate cleanly"
+python scripts/build_tasks.py >/dev/null
+python scripts/review.py >/dev/null
 python scripts/make_results.py >/dev/null
 python scripts/make_paper_assets.py >/dev/null
 python scripts/drift_report.py >/dev/null
-git diff --exit-code --stat eval/results.md eval/gate eval/drift.md paper/tables
+git diff --exit-code --stat eval/results.md eval/gate eval/drift.md eval/study.md paper/tables tasks
 echo "== eval gate (arabic-eval-gate)"
 PYTHONPATH="$GATE" python -m evalgate.cli --predictions eval/gate/retail__openai_gpt-oss-20b.jsonl \
   --metrics exact --baseline eval/gate-baseline.json --tolerance 0.10 --slice-tolerance 0.20 \

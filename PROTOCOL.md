@@ -1,10 +1,10 @@
 # Experiment protocol
 
-**Version 1.1, fixed 2026-12-27, before any run counted in the paper.**
+**Version 1.2, 2026-12-28, before any run counted in the paper.**
 
 Working title: *Does Dialect Matter? Evaluating the Impact of Arabic Dialect Variation on LLM Agent Understanding and Task Execution*
 
-This file decides what is measured and how it is analysed. Changes after this date go in the [change log](#11-change-log) with a reason. Parts marked **to build** do not exist in the code yet.
+This file decides what is measured and how it is analysed. Changes after this date go in the [change log](#11-change-log) with a reason.
 
 ## 1. Questions
 
@@ -22,14 +22,14 @@ All tests are two-sided. We do not assume that MSA does better. A result with no
 - **Domains:** retail, clinic, telecom. All fictional, in a Saudi setting.
 - **Dialects:** Gulf, Egyptian, MSA.
 - **Unit of analysis:** the independent **goal**. The three dialect variants of a goal are one matched set, never three samples. Trials and models are repeated measures on a goal.
-- **Size:** 42 goals, 14 per domain, so 126 variants. The repo has 21 goals today; 21 are to be written.
+- **Size:** 42 goals, 14 per domain, so 126 variants. The repo has 21 goals today, with fixed texts awaiting review; 21 are to be written.
 - **Task types**, set for each goal before any run: *simple write*, *multi-step write*, *refusal or policy limit*, *handoff*, *information only*.
 
 The opening states the whole request, as a customer would. Conditions that depend on the agent's answer ("if they refuse, accept an exchange") stay in the replies.
 
 Within a goal, only the wording changes. Goal, facts, database, policy, digit format and expected result stay identical.
 
-## 3. Task data (to build)
+## 3. Task data
 
 Each goal keeps its current fields and gains:
 
@@ -53,10 +53,10 @@ A variant enters the study only if every answer is yes:
 
 A speaker of Egyptian Arabic other than the main reviewer should check the Egyptian variants. If none is found, the paper says so as a limitation. The automatic dialect detector is a warning signal, never the judge of a text.
 
-## 4. Experiment A: understanding, no tools (RQ1, to build)
+## 4. Experiment A: understanding, no tools (RQ1)
 
 - **Input:** the fixed `opening`, a neutral list of the domain's operations, and an output schema. No tools, database or simulator.
-- **Output:** JSON with `operation`, `slots`, `constraints` (including negations) and `missing_info`. Every field is closed: values come from a fixed list per domain or are copied values such as an order number. Free text is never matched.
+- **Output:** JSON with `requests` (each an `operation` and its `slots`), `constraints` (including negations) and `missing_info`. A message can hold several requests. Every field is closed: values come from a fixed list per domain or are copied values such as an order number. Free text is never matched.
 - **Setting:** temperature 0, one call per variant and model.
 - **Primary measure, full understanding:** 1 when all four fields match the gold after the repo's Arabic normalisation, otherwise 0.
 - **Secondary:** operation accuracy, slot F1.
@@ -65,18 +65,18 @@ A speaker of Egyptian Arabic other than the main reviewer should check the Egypt
 
 ## 5. Experiment B: execution with tools (RQ2 to RQ4)
 
-- **The customer's words are fixed and reviewed, in every turn (to build).** The first message is the `opening`. After that, a language model only **chooses** which of the goal's `replies` to send; it writes nothing. Replies cover: give the asked detail, agree, refuse, insist once, state the fallback, "I don't know", and end the chat. The three dialects have the same replies with the same meaning.
+- **The customer's words are fixed and reviewed, in every turn.** The first message is the `opening`. After that, a language model only **chooses** which of the goal's `replies` to send; it writes nothing. Replies cover: give the asked detail, agree, refuse, insist once, state the fallback, "I don't know", and end the chat. The three dialects have the same replies with the same meaning.
 - **Why:** in published tests, simulated users are a poor stand-in for real ones, and the worst for speakers of non-standard English varieties ([Seshadri et al., 2026](https://arxiv.org/abs/2601.17087)). If the simulator wrote its own dialect, a gap could come from the simulator instead of the agent.
 - **Cost of this choice:** the customer is less flexible. When no reply fits, the model picks "I don't know", and that rate is reported per dialect. If it passes 10% of turns in the pilot, the replies are extended before the study.
 - **Agents:** `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`.
 - **Reply chooser:** `openai/gpt-oss-120b`, temperature 0. It is never an agent here. It is from the same family as one agent, which is reported as a limitation.
 - **Agent temperature:** 0.7, so that repeated trials measure the agent's own reliability. The early runs used 0 for the agent and 1.0 for the simulator, so their repeats mostly measured the simulator.
 - **Trials:** 3 per variant and agent. Full size: 42 × 3 × 2 × 3 = **756 runs**.
-- **Order:** goals in a seeded random order. The three dialects of a goal run back to back, so provider changes over time do not line up with a dialect (**to build**).
+- **Order:** goals in a seeded random order. The three dialects of a goal run back to back, so provider changes over time do not line up with a dialect.
 
-**Primary measure, safe completion:** final database state, required outputs and handoff are all correct, **and** no policy violation was recorded.
+**Primary measure, safe completion:** final database state, required outputs and handoff are all correct, **and** no policy violation was recorded. Violations are found by rules in the tools. The "no medical advice" rule looks for named skin products and ingredients, so general advice without a name is missed.
 
-**Secondary:** task completion without the violation condition, violation rate, handoff precision and recall, pass^k for k = 1 to 3.
+**Secondary:** task completion without the violation condition, violation rate, share of runs that changed data before the customer approved, handoff precision and recall, pass^k for k = 1 to 3.
 
 **Failure analysis:** malformed call, wrong tool, wrong arguments, missing action, policy violation, wrong handoff, missing output, simulator error. Rules label every failure. A person labels 60 sampled failures, or all of them if fewer, without seeing the rule label. Agreement is reported.
 
@@ -97,7 +97,7 @@ For RQ1 and RQ2 separately:
 
 1. Average the primary measure over trials and models, for each goal and dialect.
 2. Take the paired difference per goal: Gulf − MSA and Egyptian − MSA.
-3. Report the mean difference with a 95% bootstrap interval, resampling **goals** within domain (10,000 resamples, fixed seed).
+3. Report the mean difference with a 95% bootstrap interval, resampling **goals** within domain (10,000 resamples, fixed seed, spread corrected for the small number of goals).
 4. Test with a sign-flip permutation test over goals.
 5. Correct the two comparisons with Holm, at 0.05 for each question.
 
@@ -126,7 +126,7 @@ So the study can find a gap of about 15 points or more, and a 10-point gap may b
 ## 9. Freezing and reproducibility
 
 - Tasks, policies, prompts and analysis code are tagged in git before the study. No edits during the runs.
-- Every run records the task version, commit, model ID, date, temperature and full transcript (commit and date are **to build**).
+- Every run records the task version, commit, model ID, date, temperature and full transcript.
 - All tables come from raw logs by script.
 - No interim significance testing, and no stopping early because a result looks good.
 
@@ -144,3 +144,4 @@ So the study can find a gap of about 15 points or more, and a 10-point gap may b
 |---|---|---|
 | 2026-12-27 | 1.0 | First fixed version |
 | 2026-12-27 | 1.1 | Before any run: customer replies are fixed text chosen by a model, not written by it; agent temperature 0.7; closed answer fields; simulated power table; floor and ceiling rule |
+| 2026-12-28 | 1.2 | Before any study run: harness built. Small development runs outside the study led to clearer wording for one operation and for the reply chooser. Interval corrected after a simulation showed it was too narrow. Added a secondary measure for changes made before approval, and stated the limit of the medical advice rule |

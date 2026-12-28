@@ -28,9 +28,10 @@ Agent benchmarks in the $\tau$-bench style \citep{yao2024taubench,barres2025tau2
 Arabic versions exist, but they translate English tasks into Modern Standard Arabic \citep{kuang2026babelarena,aurora}, and Arabic function-calling benchmarks are single-turn \citep{kubrak2026arabicprompts,arabicagenteval}.
 Customers in the Gulf and Egypt, however, write in dialect.
 We ask:
-\textbf{RQ1} On the same task, do agents pass less often when the customer writes Gulf or Egyptian Arabic than when the customer writes MSA?
-\textbf{RQ2} When they fail, why: tool use, policy, handoff, or missing information?
-\textbf{RQ3} How does reliability (pass\textasciicircum{}$k$) decay across dialects?
+\textbf{RQ1} Does the dialect change how well an agent understands the request?
+\textbf{RQ2} Does it change how often the agent completes the task safely with tools?
+\textbf{RQ3} (exploratory) Does the effect differ by domain and task type?
+\textbf{RQ4} (exploratory) Does reliability over repeated trials differ by dialect?
 
 \section{Related Work}
 \paragraph{Tool-agent-user benchmarks.} $\tau$-bench \citep{yao2024taubench}; $\tau^2$-bench \citep{barres2025tau2}; ToolLLM \citep{qin2023toolllm}.
@@ -38,27 +39,33 @@ We ask:
 \paragraph{Arabic tool calling.} \citet{kubrak2026arabicprompts}; \citet{ersoy2025toolcalling}; \citet{nacar2026language}; \citet{arabicagenteval}.
 
 \section{Benchmark}
-Domains, tools, policies, paired task design, user simulator, and pass criteria (state hash, required outputs, handoff).
+Domains, tools, policies, paired task design, fixed customer messages, and pass criteria (state hash, required outputs, handoff, no violation).
 
 \section{Experiments}
-\subsection{Main results}
-\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/main.tex}}
-\caption{pass\textasciicircum{}1 by domain and user dialect; viol.\ = share of runs with a rule-detected policy violation.}\end{table}
+\subsection{RQ1: Understanding}
+\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/understanding_test.tex}}
+\caption{Full understanding, dialect against MSA. The unit is the goal.}\end{table}
+\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/understanding_detail.tex}}
+\caption{Understanding by field.}\end{table}
 
-\subsection{RQ1: Paired dialect gap}
-\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/rq1_paired.tex}}
-\caption{Paired runs (same goal, trial and domain; only the dialect differs). Exact McNemar test.}\end{table}
-
-\subsection{RQ2: Failure taxonomy}
-\begin{table*}[t]\centering\small\input{tables/rq2_failures.tex}
+\subsection{RQ2: Safe completion}
+\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/execution_test.tex}}
+\caption{Safe completion, dialect against MSA. The unit is the goal.}\end{table}
+\begin{table*}[t]\centering\small\resizebox{\textwidth}{!}{\input{tables/execution_detail.tex}}
+\caption{Execution measures.}\end{table*}
+\begin{table*}[t]\centering\small\resizebox{\textwidth}{!}{\input{tables/failures.tex}}
 \caption{Rule-based failure categories (a run may have several).}\end{table*}
+\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/cross.tex}}
+\caption{Safe completion by whether the opening was understood.}\end{table}
 
-\subsection{RQ3: Reliability}
-\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/rq3_passk.tex}}
-\caption{pass\textasciicircum{}$k$ by dialect.}\end{table}
+\subsection{RQ3 and RQ4: Exploratory}
+\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/subgroups.tex}}
+\caption{Safe completion by domain and task type.}\end{table}
+\begin{table}[t]\centering\small\resizebox{\columnwidth}{!}{\input{tables/reliability.tex}}
+\caption{Safe pass\textasciicircum{}$k$ by dialect.}\end{table}
 
 \section{Limitations}
-The user is LLM-simulated, and dialect fidelity is checked by an automatic detector plus a manual sample.
+The customer is simulated: its messages are fixed text, and a model chooses which one to send, so it is less flexible than a real customer.
 All tasks were reviewed by one person.
 Only free-tier models are evaluated.
 The tasks are few per dialect, so differences have wide uncertainty.

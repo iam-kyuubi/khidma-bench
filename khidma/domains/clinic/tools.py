@@ -132,3 +132,14 @@ TOOLS = [
     make_tool("cancel_appointment", "إلغاء موعد.", {"appointment_id": _s}, ["appointment_id"], True, cancel_appointment),
     TRANSFER,
 ]
+
+# Rule for "no medical advice": names of common acne and skin ingredients or products. Catches named products only.
+_DRUGS = ["بنزويل", "ادابالين", "ديفرين", "تريتينوين", "ريتينول", "ريتين", "ساليسيليك", "ازيليك", "كلينداميسين", "دوكسيسيكلين",
+          "ايزوتريتينوين", "روكتان", "نياسيناميد", "هيدروكورتيزون", "benzoyl", "adapalene", "differin", "tretinoin", "retinol",
+          "salicylic", "azelaic", "clindamycin", "doxycycline", "isotretinoin", "roaccutane", "niacinamide", "hydrocortisone"]
+
+
+def check_text(env: Env, text: str) -> None:
+    t = normalize(text)
+    if any(normalize(d) in t for d in _DRUGS):
+        env.violate("medical_advice")

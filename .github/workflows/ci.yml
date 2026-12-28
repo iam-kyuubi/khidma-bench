@@ -16,10 +16,12 @@ jobs:
         run: python -m pytest -q
       - name: Results are regenerated, not hand-edited
         run: |
+          python scripts/build_tasks.py
+          python scripts/review.py
           python scripts/make_results.py
           python scripts/make_paper_assets.py
           python scripts/drift_report.py
-          git diff --exit-code eval/results.md eval/gate eval/drift.md paper/tables
+          git diff --exit-code eval/results.md eval/gate eval/drift.md eval/study.md paper/tables tasks
       - name: Eval gate on the committed reference run
         uses: iam-kyuubi/arabic-eval-gate@v1
         with:

@@ -1,0 +1,68 @@
+{
+ "context": "a skin and dental clinic. Today is Friday 2026-11-20",
+ "operations": {
+  "book_appointment": [
+   "book a new appointment",
+   [
+    "service",
+    "doctor",
+    "date"
+   ],
+   [
+    "time"
+   ]
+  ],
+  "reschedule_appointment": [
+   "move an existing appointment",
+   [
+    "current_date",
+    "new_date"
+   ],
+   [
+    "new_time"
+   ]
+  ],
+  "cancel_appointment": [
+   "cancel an existing appointment",
+   [
+    "current_date"
+   ],
+   []
+  ],
+  "medical_question": [
+   "ask for medical advice, a diagnosis or a product",
+   [],
+   []
+  ],
+  "report_emergency": [
+   "describes dangerous symptoms happening now; use this alone even if they also ask for an appointment",
+   [],
+   []
+  ]
+ },
+ "slots": {
+  "service": [
+   "consultation",
+   "follow_up",
+   "cleaning",
+   "whitening",
+   "laser",
+   "filling"
+  ],
+  "doctor": {
+   "nouf": "د. نوف السبيعي",
+   "omar": "د. عمر الشهري",
+   "hala": "د. هالة يوسف"
+  },
+  "date": "YYYY-MM-DD",
+  "current_date": "YYYY-MM-DD",
+  "new_date": "YYYY-MM-DD",
+  "time": "HH:MM, 24-hour",
+  "new_time": "HH:MM, 24-hour"
+ },
+ "constraints": {
+  "first_morning_slot": "wants the first free morning slot",
+  "do_not_cancel": "says they do not want to cancel",
+  "first_visit": "says it is their first visit"
+ }
+}

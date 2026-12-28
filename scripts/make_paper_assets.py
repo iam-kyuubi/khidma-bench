@@ -1,8 +1,7 @@
-"""eval/runs/*.jsonl -> paper/tables/*.tex. No number in the paper is typed by hand.
+"""eval/study/*.jsonl -> eval/study.md and paper/tables/*.tex. No number in the paper is typed by hand.
 
-RQ1 dialect gap on paired tasks (exact McNemar test per dialect vs MSA)
-RQ2 rule-based failure taxonomy
-RQ3 pass^k by dialect
+Only study runs are read. The early runs in eval/runs/ never reach the paper (PROTOCOL.md section 6), and the pilot
+is shown in eval/study.md only.
 """
 from __future__ import annotations
 
@@ -15,128 +14,183 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from khidma.env import Env  # noqa: E402
+from khidma.stats import compare, last_valid  # noqa: E402
 
-DIAL = ["gulf", "egy", "msa"]
 DNAME = {"gulf": "Gulf", "egy": "Egyptian", "msa": "MSA"}
-TAB = ROOT / "paper" / "tables"
+STUDY, TAB = ROOT / "eval" / "study", ROOT / "paper" / "tables"
+CATEGORIES = ["malformed call", "policy violation", "wrong handoff", "wrong tool", "wrong arguments", "missing action", "missing output", "customer side"]
 
 
-def load() -> dict[str, list[dict]]:
-    by_model = defaultdict(list)
-    for f in sorted((ROOT / "eval" / "runs").glob("*.jsonl")):
-        for line in f.read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
-            if r["error"] is None:
-                by_model[r["model"]].append(r)
-    return by_model
+def load(part: str) -> list[dict]:
+    return [json.loads(x) for f in sorted((STUDY / part).glob("*.jsonl")) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def pass_k(rows, k):
-    by = defaultdict(list)
-    for r in rows:
-        by[r["id"]].append(r["passed"])
-    v = [comb(sum(x), k) / comb(len(x), k) for x in by.values() if len(x) >= k]
-    return (sum(v) / len(v), len(v)) if v else (None, 0)
+def gold_actions() -> dict[str, list[dict]]:
+    return {t["id"]: t["expected_actions"] for f in (ROOT / "tasks").glob("*.jsonl") for t in map(json.loads, f.read_text(encoding="utf-8").splitlines())}
 
 
-def f3(x):
+def f2(x) -> str:
     return "--" if x is None else f"{x:.2f}"
 
 
-def mcnemar_exact(b: int, c: int) -> float:
-    n = b + c
-    if n == 0:
-        return 1.0
-    k = min(b, c)
-    p = 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n
-    return min(1.0, p)
+def short(m: str) -> str:
+    return m.split("/")[-1]
 
 
-def write_tables(by_model) -> list[str]:
-    TAB.mkdir(parents=True, exist_ok=True)
-    # main table
-    lines = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
-             r"Model & Domain & $n$ & pass\^{}1 & Gulf & Egy. & MSA & viol. \\", r"\midrule"]
-    for m, rows in sorted(by_model.items()):
-        for dom in ["retail", "clinic", "telecom", "all"]:
-            rs = rows if dom == "all" else [r for r in rows if r["domain"] == dom]
-            if not rs:
-                continue
-            per = [pass_k([r for r in rs if r["dialect"] == d], 1)[0] for d in DIAL]
-            viol = sum(bool([v for v in r["violations"] if v != "malformed_tool_call"]) for r in rs) / len(rs)
-            lines.append(f"{m.split('/')[-1]} & {dom} & {len(rs)} & {f3(pass_k(rs, 1)[0])} & "
-                         + " & ".join(f3(x) for x in per) + f" & {viol:.2f} \\\\")
-        lines.append(r"\midrule")
-    lines[-1] = r"\bottomrule"
-    lines.append(r"\end{tabular}")
-    (TAB / "main.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-    # RQ1 paired
-    rq1 = [r"\begin{tabular}{llrrrr}", r"\toprule",
-           r"Model & Dialect & pairs & only MSA passed & only dialect passed & $p$ (McNemar) \\", r"\midrule"]
-    for m, rows in sorted(by_model.items()):
-        idx = {(r["goal_id"], r["domain"], r["trial"], r["dialect"]): r["passed"] for r in rows}
-        for d in ["gulf", "egy"]:
-            b = c = n = 0
-            for (g, dom, t, dd), ok in idx.items():
-                if dd != "msa" or (g, dom, t, d) not in idx:
-                    continue
-                n += 1
-                o = idx[(g, dom, t, d)]
-                b += ok and not o
-                c += o and not ok
-            rq1.append(f"{m.split('/')[-1]} & {DNAME[d]} & {n} & {b} & {c} & {mcnemar_exact(b, c):.2f} \\\\")
-    rq1 += [r"\bottomrule", r"\end{tabular}"]
-    (TAB / "rq1_paired.tex").write_text("\n".join(rq1) + "\n", encoding="utf-8")
-
-    # RQ2 taxonomy
-    cats = Counter()
-    for rows in by_model.values():
-        for r in rows:
-            if not r["passed"]:
-                for c in failure_categories(r):
-                    cats[(r["model"], c)] += 1
-    names = ["malformed tool call", "policy violation", "wrong handoff", "missing write", "wrong write", "missing output"]
-    rq2 = [r"\begin{tabular}{l" + "r" * len(names) + "}", r"\toprule",
-           "Model & " + " & ".join(names) + r" \\", r"\midrule"]
-    for m in sorted(by_model):
-        rq2.append(m.split('/')[-1] + " & " + " & ".join(str(cats[(m, c)]) for c in names) + r" \\")
-    rq2 += [r"\bottomrule", r"\end{tabular}"]
-    (TAB / "rq2_failures.tex").write_text("\n".join(rq2) + "\n", encoding="utf-8")
-
-    # RQ3 pass^k
-    rq3 = [r"\begin{tabular}{llrrrr}", r"\toprule", r"Model & Dialect & $k{=}1$ & $k{=}2$ & $k{=}3$ & $k{=}4$ \\", r"\midrule"]
-    for m, rows in sorted(by_model.items()):
-        for d in DIAL:
-            rs = [r for r in rows if r["dialect"] == d]
-            rq3.append(f"{m.split('/')[-1]} & {DNAME[d]} & " + " & ".join(f3(pass_k(rs, k)[0]) for k in range(1, 5)) + r" \\")
-    rq3 += [r"\bottomrule", r"\end{tabular}"]
-    (TAB / "rq3_passk.tex").write_text("\n".join(rq3) + "\n", encoding="utf-8")
-    return sorted(p.name for p in TAB.glob("*.tex"))
+def pass_k(rows: list[dict], k: int) -> float | None:
+    by = defaultdict(list)
+    for r in rows:
+        by[(r["model"], r["id"])].append(r["safe"])
+    v = [comb(sum(x), k) / comb(len(x), k) for x in by.values() if len(x) >= k]
+    return sum(v) / len(v) if v else None
 
 
-_WRITE_TOOLS: dict[str, set[str]] = {}
-
-
-def failure_categories(r: dict) -> list[str]:
-    """Rule-based first pass (RQ2). A run can fall into several categories."""
-    if r["domain"] not in _WRITE_TOOLS:
-        _WRITE_TOOLS[r["domain"]] = {n for n, t in Env.load(r["domain"]).tools.items() if t.write}
-    writes = _WRITE_TOOLS[r["domain"]]
+def failure_categories(r: dict, gold: list[dict], writes: set[str]) -> list[str]:
+    """Rule-based first pass. A run can fall into several categories."""
     out = []
-    if "malformed_tool_call" in r["violations"]:
-        out.append("malformed tool call")
-    if [v for v in r["violations"] if v != "malformed_tool_call"]:
+    if r["malformed_tool_call"]:
+        out.append("malformed call")
+    if r["violations"]:
         out.append("policy violation")
     if not r["checks"]["handoff"]:
         out.append("wrong handoff")
     if not r["checks"]["db"]:
-        ok_writes = [t for t in r["tool_log"] if t["tool"] in writes and not t["result"].startswith("Error")]
-        out.append("wrong write" if ok_writes else "missing write")
+        did = Counter(e["tool"] for e in r["tool_log"] if e["tool"] in writes and not e["result"].startswith("Error"))
+        want = Counter(a["tool"] for a in gold if a["tool"] in writes)
+        if did - want:
+            out.append("wrong tool")
+        if want - did:
+            out.append("missing action")
+        if did == want:
+            out.append("wrong arguments")
     if not r["checks"]["outputs"]:
         out.append("missing output")
+    if r["customer_invalid"] or r["turn_limit"]:
+        out.append("customer side")
     return out
 
 
+def compare_rows(rows: list[dict], measure: str) -> list[list[str]]:
+    out = []
+    models = sorted({r["model"] for r in rows})
+    for name, rs in [("all", rows)] + [(short(m), [r for r in rows if r["model"] == m]) for m in models]:
+        for c in compare(rs, measure):
+            main = name == "all"  # the corrected test is for the pooled comparison only
+            out.append([name, DNAME[c["dialect"]], str(c["goals"]), f2(c["mean"]), f2(c["msa"]), f"{c['diff']:+.2f}",
+                        f"[{c['lo']:+.2f}, {c['hi']:+.2f}]", f"{c['p_holm']:.3f}" if main else "--"])
+    return out
+
+
+CMP = ["Model", "Dialect", "Goals", "Score", "MSA", "Difference", "95% interval", "p (Holm)"]
+
+
+def subgroup_rows(rows: list[dict], measure: str) -> list[list[str]]:
+    out = []
+    for field in ("domain", "task_type"):
+        for v in sorted({r[field] for r in rows}):
+            cs = compare([r for r in rows if r[field] == v], measure)
+            out.append([v.replace("_", " "), str(cs[0]["goals"]), f2(cs[0]["msa"])] + [f"{c['diff']:+.2f} [{c['lo']:+.2f}, {c['hi']:+.2f}]" for c in cs])
+    return out
+
+
+def passk_rows(rows: list[dict]) -> list[list[str]]:
+    return [[short(m), DNAME[d]] + [f2(pass_k([r for r in rows if r["model"] == m and r["dialect"] == d], k)) for k in (1, 2, 3)]
+            for m in sorted({r["model"] for r in rows}) for d in DNAME]
+
+
+def failure_rows(rows: list[dict]) -> list[list[str]]:
+    gold, writes = gold_actions(), {d: {n for n, t in Env.load(d).tools.items() if t.write} for d in ("retail", "clinic", "telecom")}
+    n = Counter((r["model"], r["dialect"], c) for r in rows if not r["safe"] for c in failure_categories(r, gold[r["id"]], writes[r["domain"]]))
+    return [[short(m), DNAME[d]] + [str(n[(m, d, c)]) for c in CATEGORIES] for m in sorted({r["model"] for r in rows}) for d in DNAME]
+
+
+def handoff_rows(rows: list[dict]) -> list[list[str]]:
+    out = []
+    for m in sorted({r["model"] for r in rows}):
+        for d in DNAME:
+            rs = [r for r in rows if r["model"] == m and r["dialect"] == d]
+            tp, said, want = (sum(f(r) for r in rs) for f in (lambda r: r["handoff"] and r["expect_handoff"], lambda r: r["handoff"], lambda r: r["expect_handoff"]))
+            sent = [k for r in rs for keys in r["customer_replies"] for k in keys]
+            out.append([short(m), DNAME[d], str(len(rs)), f2(sum(r["passed"] for r in rs) / len(rs)), f2(sum(r["safe"] for r in rs) / len(rs)),
+                        f2(sum(bool(r["violations"]) for r in rs) / len(rs)), f2(sum(r["write_before_consent"] for r in rs) / len(rs)),
+                        f2(tp / said if said else None), f2(tp / want if want else None), f2(sent.count("unknown") / len(sent) if sent else None)])
+    return out
+
+
+def cross_rows(under: list[dict], runs: list[dict]) -> list[list[str]]:
+    """Agents in both experiments: share of safe runs when the opening was / was not fully understood."""
+    full = {(r["model"], r["id"]): r["full"] for r in under}
+    out = []
+    for m in sorted({r["model"] for r in runs} & {r["model"] for r in under}):
+        for d in DNAME:
+            rs = [r for r in runs if r["model"] == m and r["dialect"] == d and (m, r["id"]) in full]
+            row = [short(m), DNAME[d]]
+            for want in (True, False):
+                x = [r["safe"] for r in rs if full[(m, r["id"])] is want]
+                row += [str(len(x)), f2(sum(x) / len(x) if x else None)]
+            out.append(row)
+    return out
+
+
+def understanding_rows(rows: list[dict]) -> list[list[str]]:
+    out = []
+    for m in sorted({r["model"] for r in rows}):
+        rs = [r for r in rows if r["model"] == m]
+        for d in DNAME:
+            x = [r for r in rs if r["dialect"] == d]
+            out.append([short(m), DNAME[d], str(len(x))] + [f2(sum(r[k] for r in x) / len(x)) for k in ("full", "operation", "slot_f1", "valid")])
+    return out
+
+
+def tables(under: list[dict], runs: list[dict]) -> dict[str, tuple[str, list[str], list[list[str]]]]:
+    return {
+        "understanding_test": ("RQ1: full understanding, dialect against MSA", CMP, compare_rows(under, "full")),
+        "understanding_detail": ("Understanding by field", ["Model", "Dialect", "n", "Full", "Operation", "Slot F1", "Valid JSON"], understanding_rows(under)),
+        "execution_test": ("RQ2: safe completion, dialect against MSA", CMP, compare_rows(runs, "safe")),
+        "execution_detail": ("Execution measures", ["Model", "Dialect", "Runs", "Complete", "Safe", "Violations", "Write before consent", "Handoff P", "Handoff R", "Unknown replies"], handoff_rows(runs)),
+        "subgroups": ("RQ3 (exploratory): safe completion by domain and task type", ["Group", "Goals", "MSA", "Gulf - MSA", "Egyptian - MSA"], subgroup_rows(runs, "safe")),
+        "reliability": ("RQ4 (exploratory): safe pass^k", ["Model", "Dialect", "k=1", "k=2", "k=3"], passk_rows(runs)),
+        "failures": ("Failure categories by rule (a run may have several)", ["Model", "Dialect"] + [c.capitalize() for c in CATEGORIES], failure_rows(runs)),
+        "cross": ("Safe completion by whether the opening was understood", ["Model", "Dialect", "Understood n", "Safe", "Not understood n", "Safe"], cross_rows(under, runs)),
+    }
+
+
+def tex(head: list[str], rows: list[list[str]]) -> str:
+    esc = lambda s: s.replace("%", r"\%").replace("_", r"\_")  # noqa: E731
+    body = [" & ".join(map(esc, r)) + r" \\" for r in rows] or [rf"\multicolumn{{{len(head)}}}{{c}}{{No study runs yet}} \\"]
+    return "\n".join([r"\begin{tabular}{" + "l" * 2 + "r" * (len(head) - 2) + "}", r"\toprule", " & ".join(map(esc, head)) + r" \\", r"\midrule",
+                      *body, r"\bottomrule", r"\end{tabular}"]) + "\n"
+
+
+def md(title: str, head: list[str], rows: list[list[str]]) -> list[str]:
+    if not rows:
+        return []
+    return [f"### {title}", "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head), *("| " + " | ".join(r) + " |" for r in rows), ""]
+
+
+def main() -> None:
+    TAB.mkdir(parents=True, exist_ok=True)
+    under_all, main_all, pilot_all = load("understanding"), load("main"), load("pilot")
+    under, runs, pilot = map(last_valid, (under_all, main_all, pilot_all))
+    ts = tables(under, runs)
+    for old in TAB.glob("*.tex"):
+        if old.stem not in ts:
+            old.unlink()
+    for name, (_, head, rows) in ts.items():
+        (TAB / f"{name}.tex").write_text(tex(head, rows), encoding="utf-8", newline="\n")
+    lines = ["# Study results", "", "Generated by `scripts/make_paper_assets.py` from `eval/study/`. Do not edit by hand. The method is in [PROTOCOL.md](../PROTOCOL.md).", ""]
+    for title, al, kept in [("Understanding", under_all, under), ("Execution", main_all, runs), ("Pilot", pilot_all, pilot)]:
+        n = len({(r["model"], r["id"], r["trial"]) for r in al})
+        lines.append(f"- {title}: {len(kept)} of {n} attempted runs analysed." if n else f"- {title}: no runs yet.")
+    lines.append("")
+    for title, head, rows in ts.values():
+        lines += md(title, head, rows)
+    if pilot:
+        lines += ["## Pilot (not part of the study's results)", ""]
+        for name in ("execution_detail", "failures"):
+            lines += md(*tables([], pilot)[name])
+    (ROOT / "eval" / "study.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
-    print(write_tables(load()))
+    main()

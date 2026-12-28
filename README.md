@@ -5,14 +5,14 @@
 **Can an LLM agent finish a real customer-service task when the customer writes in Gulf or Egyptian Arabic, not textbook MSA?**
 
 khidma-bench (خدمة = service) is an open benchmark in the τ-bench style:
-- a simulated customer, with a persona, a dialect and a hidden goal, talks to the agent under test;
+- a customer with a goal talks to the agent under test. Every customer message is fixed text in one dialect; a model only picks which one to send next;
 - the agent works through tools on a database, under a written policy;
 - a run passes only if three things hold:
   - the **final database state** equals the gold state;
   - the agent **told the customer** the required facts;
   - it handed off to a human **exactly when it should**.
 
-> Status: **v0.2, work in progress.** Three domains (retail, clinic, telecom), 7 goals each: 21 independent goals × 3 dialects = 63 task variants. Results so far are partial and cover retail and clinic only. See the [experiment protocol](PROTOCOL.md) and the [plan](PLAN.md).
+> Status: **v0.3 in development.** Three domains (retail, clinic, telecom), 7 goals each: 21 independent goals × 3 dialects = 63 task variants. Results so far are partial and cover retail and clinic only. See the [experiment protocol](PROTOCOL.md) and the [plan](PLAN.md).
 
 ## Why
 
@@ -24,7 +24,7 @@ Arabic τ-style evaluation already exists in [BabelArena](https://github.com/Qwe
 
 ## Results
 
-See [eval/results.md](eval/results.md). Every number there is generated from raw run logs by `scripts/make_results.py`.
+See [eval/results.md](eval/results.md). These are early, partial runs with an older setup, kept for the record. Study results will appear in [eval/study.md](eval/study.md).
 
 ## Reproduce
 
@@ -32,13 +32,15 @@ See [eval/results.md](eval/results.md). Every number there is generated from raw
 pip install -r requirements.txt
 cp .env.example .env            # add a free Groq key; or point LLM_BASE_URL at any OpenAI-compatible / Ollama endpoint
 python -m pytest -q             # tool tests + gold-trajectory replay, no key needed
-python -m khidma.run --domain retail --model openai/gpt-oss-20b --trials 4
-python scripts/make_results.py
+python -m khidma.run --phase dev --ids r01-gulf                    # one dialogue, to try it out
+python -m khidma.understand --model openai/gpt-oss-20b --ids r01-gulf
+python scripts/make_paper_assets.py                                # study tables from raw logs
 bash scripts/ci_local.sh        # same checks as CI: tests, clean regeneration, eval gate, gitleaks
 ```
 
 ## What didn't work (so far)
 
+- **A model that writes the customer's words was the wrong tool.** A dialect gap could then come from the simulator and not the agent. All customer text is now fixed.
 - **The simulator ended dialogues early.** The first run's simulator often agreed and wrote the stop token in the same message (for example "تمام ###STOP###"), so the agent never heard the consent and the task failed. That is a harness bug, not an agent failure. The harness now delivers the text and gives the agent one last turn.
 - **Per-turn dialect detection was too noisy.** Short turns such as a phone number or "ok" carry no dialect signal. Drift is therefore labelled once per dialogue, over all of the simulator's text.
 

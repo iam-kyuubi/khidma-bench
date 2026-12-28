@@ -80,7 +80,7 @@ def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
                 wait = float(r.headers.get("retry-after") or 2 ** min(attempt, 6))
             except ValueError:
                 wait = 2 ** min(attempt, 6)
-            time.sleep(min(wait, 300))
+            time.sleep(min(wait, 900))  # a used-up daily quota frees one request about every 15 minutes
             continue
         break
     if r is not None and r.status_code == 400 and "tool_use_failed" in r.text:

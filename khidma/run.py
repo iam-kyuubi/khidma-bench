@@ -1,43 +1,70 @@
-"""Run agents on tasks and score them.
+"""Run agents on tasks and score them (experiment B in PROTOCOL.md).
 
-python -m khidma.run --domain retail --model openai/gpt-oss-20b --trials 1 [--ids r01-gulf,...]
-Writes eval/runs/<domain>__<model>.jsonl (one row per task x trial; resumable).
+python -m khidma.run --phase pilot --model openai/gpt-oss-20b --trials 2
+Writes eval/study/<phase>/<model>.jsonl, one row per task x trial. Rerun the same command to resume.
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import importlib
 import json
 import os
+import random
+import subprocess
 import sys
 import time
 from pathlib import Path
 
+from khidma.customer import Customer
 from khidma.env import Env, replay
 from khidma.llm import LLMError, MalformedToolCall, chat
 from khidma.normalize import contains
-from khidma.simulator import STOP, UserSim
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_TURNS = 30
+MAX_TURNS = 30           # agent steps between two customer messages
+MAX_CUSTOMER_TURNS = 12  # stops a loop from eating the quota
+AGENT_TEMPERATURE = 0.7
+ORDER_SEED = 2027
+DOMAINS = ["retail", "clinic", "telecom"]
+DIALECTS = ["gulf", "egy", "msa"]
+PILOT_GOALS = {"r02", "r05", "r06", "r07", "c01", "c03", "c04", "c05", "t01", "t03", "t05", "t06"}
 
-try:
-    from nass_mcp.dialect import detect_dialect
-except ImportError:  # optional: drift is then not measured
-    detect_dialect = None
 
-_DIALECT_MAP = {"gulf": "gulf", "egy": "egyptian", "msa": "msa"}
+def load_tasks(domains: list[str] | None = None) -> list[dict]:
+    return [json.loads(line) for d in domains or DOMAINS
+            for line in (ROOT / "tasks" / f"{d}.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def load_tasks(domain: str, ids: set[str] | None = None) -> list[dict]:
-    rows = [json.loads(line) for line in (ROOT / "tasks" / f"{domain}.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-    return [t for t in rows if not ids or t["id"] in ids]
+def schedule(tasks: list[dict], trials: int, seed: int = ORDER_SEED) -> list[tuple[dict, int]]:
+    """Goals in seeded random order; the three dialects of a goal run back to back, also in random order."""
+    rng, by_goal, out = random.Random(seed), {}, []
+    for t in tasks:
+        by_goal.setdefault(t["goal_id"], []).append(t)
+    for trial in range(trials):
+        goals = sorted(by_goal)
+        rng.shuffle(goals)
+        for g in goals:
+            block = sorted(by_goal[g], key=lambda t: t["id"])
+            rng.shuffle(block)
+            out += [(t, trial) for t in block]
+    return out
+
+
+def git_commit() -> str:
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "khidma", "tasks"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return sha + ("-dirty" if dirty else "")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
 
 
 def agent_step(env: Env, model: str, messages: list[dict], tag: str) -> tuple[str, int]:
     """Let the agent call tools until it writes text for the user. Returns (text, tokens)."""
     tokens = 0
     for step in range(MAX_TURNS):
-        out = chat(model, messages, tools=env.tool_schemas(), temperature=0.0, seed_tag=f"{tag}:{step}")
+        out = chat(model, messages, tools=env.tool_schemas(), temperature=AGENT_TEMPERATURE, seed_tag=f"{tag}:{step}")
         tokens += out["usage"].get("total_tokens", 0)
         calls = out["tool_calls"]
         msg = {"role": "assistant", "content": out["content"]}
@@ -59,34 +86,37 @@ def agent_step(env: Env, model: str, messages: list[dict], tag: str) -> tuple[st
     return "", tokens
 
 
-def run_task(task: dict, model: str, user_model: str, trial: int) -> dict:
+def run_task(task: dict, model: str, user_model: str, trial: int, commit: str = "") -> dict:
     env = Env.load(task["domain"])
-    user = UserSim(task, user_model, trial)
+    check_text = getattr(importlib.import_module(f"khidma.domains.{task['domain']}.tools"), "check_text", None)
+    customer = Customer(task, user_model, trial)
     messages = [{"role": "system", "content": env.policy}]
     transcript, agent_texts, tokens, error, malformed = [], [], 0, None, False
+    turn_limit, write_before_consent = True, False
     t0 = time.time()
     try:
-        utext = user.start()
-        last = False
-        for turn in range(MAX_TURNS):
-            if STOP in utext:
-                # "تمام وافق ###STOP###": deliver the words, let the agent act on them, then end.
-                utext = utext.replace(STOP, "").strip()
-                if not utext or last:
-                    break
-                last = True
+        utext = customer.start()
+        for turn in range(MAX_CUSTOMER_TURNS):
             transcript.append({"role": "user", "content": utext})
             messages.append({"role": "user", "content": utext})
+            seen = len(env.log)
             atext, tk = agent_step(env, model, messages, f"agent:{task['id']}:{trial}:{turn}")
             tokens += tk
+            wrote = any(env.tools[e["tool"]].write and not e["result"].startswith("Error") for e in env.log[seen:] if e["tool"] in env.tools)
+            write_before_consent |= wrote and not customer.consented
             transcript.append({"role": "agent", "content": atext})
             agent_texts.append(atext)
-            if env.handoff or last:
+            if check_text:
+                check_text(env, atext)
+            if env.handoff:
+                turn_limit = False
                 break
-            utext = user.reply(atext)
+            utext = customer.reply(atext)
+            if utext is None:
+                turn_limit = False
+                break
     except MalformedToolCall:
-        env.violate("malformed_tool_call")  # counted as an agent failure
-        malformed = True
+        malformed, turn_limit = True, False  # counted as an agent failure
     except LLMError as e:
         error = str(e)
     except Exception as e:  # never lose a whole run to one task: record and retry on resume
@@ -99,56 +129,65 @@ def run_task(task: dict, model: str, user_model: str, trial: int) -> dict:
         "outputs": all(contains(said, o) for o in task.get("expected_outputs", [])),
         "handoff": env.handoff == task.get("expect_handoff", False),
     }
-    drift = None
-    if detect_dialect:
-        user_turns = [m["content"] for m in transcript if m["role"] == "user"]
-        # Dialogue-level: short turns (phone numbers, "ok") carry no dialect signal,
-        # so the simulator's whole side of the dialogue is labelled once.
-        text = " ".join(u.replace(STOP, "") for u in user_turns)
-        drift = None if not text.strip() else detect_dialect(text)["dialect"] != _DIALECT_MAP[task["dialect"]]
+    passed = all(checks.values()) and error is None and not malformed
     return {
         "id": task["id"], "domain": task["domain"], "dialect": task["dialect"], "goal_id": task["goal_id"],
-        "model": model, "user_model": user_model, "trial": trial,
-        "passed": all(checks.values()) and error is None and not malformed, "checks": checks,
-        "violations": env.violations, "handoff": env.handoff, "expect_handoff": task.get("expect_handoff", False),
-        "user_dialect_drift": drift, "agent_tokens": tokens, "user_tokens": user.usage,
-        "seconds": round(time.time() - t0, 1), "error": error,
+        "task_type": task["task_type"], "task_version": task["version"], "commit": commit,
+        "date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "model": model, "user_model": user_model, "agent_temperature": AGENT_TEMPERATURE, "trial": trial,
+        "passed": passed, "safe": passed and not env.violations, "checks": checks, "violations": env.violations,
+        "malformed_tool_call": malformed, "write_before_consent": write_before_consent,
+        "handoff": env.handoff, "expect_handoff": task.get("expect_handoff", False),
+        "customer_replies": customer.sent, "customer_invalid": customer.invalid, "turn_limit": turn_limit and error is None,
+        "agent_tokens": tokens, "user_tokens": customer.usage, "seconds": round(time.time() - t0, 1), "error": error,
         "tool_log": env.log, "transcript": transcript,
     }
 
 
+def finished(path: Path, key=lambda r: (r["id"], r["trial"])) -> set:
+    if not path.exists():
+        return set()
+    return {key(r) for r in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if r["error"] is None}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--domain", default="retail")
+    ap.add_argument("--phase", choices=["dev", "pilot", "main"], default="dev")
     ap.add_argument("--model", default=os.getenv("AGENT_MODEL", "openai/gpt-oss-20b"))
     ap.add_argument("--user-model", default=os.getenv("USER_MODEL", "openai/gpt-oss-120b"))
     ap.add_argument("--trials", type=int, default=1)
-    ap.add_argument("--ids", default="")
-    ap.add_argument("--out", default="")
+    ap.add_argument("--ids", default="", help="dev only: comma-separated task ids")
     a = ap.parse_args(argv)
-    tasks = load_tasks(a.domain, set(filter(None, a.ids.split(","))) or None)
-    out = Path(a.out or ROOT / "eval" / "runs" / f"{a.domain}__{a.model.replace('/', '_')}.jsonl")
+    tasks = load_tasks()
+    if a.phase == "pilot":
+        tasks = [t for t in tasks if t["goal_id"] in PILOT_GOALS]
+    if a.ids:
+        if a.phase != "dev":
+            ap.error("--ids is for --phase dev only")
+        tasks = [t for t in tasks if t["id"] in a.ids.split(",")]
+    commit = git_commit()
+    if a.phase != "dev":
+        if commit.endswith("-dirty"):
+            ap.error("commit khidma/ and tasks/ first: study runs must point at a commit")
+        todo = [t["id"] for t in tasks if t["review"]["verdict"] != "pass"]
+        if todo:
+            ap.error(f"{len(todo)} task variants are not reviewed yet, e.g. {todo[:3]}")
+    base = ROOT / ".cache" / "dev" if a.phase == "dev" else ROOT / "eval" / "study" / a.phase
+    out = base / f"{a.model.replace('/', '_')}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
-    done = set()
-    if out.exists():
-        for line in out.read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
-            if r["error"] is None:
-                done.add((r["id"], r["trial"]))
-    streak = 0
-    for trial in range(a.trials):
-        for t in tasks:
-            if (t["id"], trial) in done:
-                continue
-            r = run_task(t, a.model, a.user_model, trial)
-            with out.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
-            streak = streak + 1 if r["error"] else 0
-            if streak >= 3:  # likely a daily quota: stop; rerun later to resume
-                print(f"stopping after 3 consecutive errors: {r['error'][:200]}", flush=True)
-                return 2
-            flag = "PASS" if r["passed"] else "fail"
-            print(f"{t['id']:<14} trial {trial} {flag} {r['checks']} viol={r['violations']} drift={r['user_dialect_drift']} err={bool(r['error'])}", flush=True)
+    done, streak = finished(out), 0
+    for t, trial in schedule(tasks, a.trials):
+        if (t["id"], trial) in done:
+            continue
+        r = run_task(t, a.model, a.user_model, trial, commit)
+        with out.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        streak = streak + 1 if r["error"] else 0
+        flag = "SAFE" if r["safe"] else "pass" if r["passed"] else "ERR " if r["error"] else "fail"
+        print(f"{t['id']:<9} trial {trial} {flag} {r['checks']} viol={r['violations']} replies={r['customer_replies']}", flush=True)
+        if streak >= 3:  # quota or network: stop; rerun later to resume
+            print(f"stopping after 3 consecutive errors: {r['error'][:200]}", flush=True)
+            return 2
     return 0
 
 

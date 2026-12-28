@@ -1,0 +1,79 @@
+{
+ "context": "an online store",
+ "operations": {
+  "cancel_order": [
+   "cancel an order",
+   [
+    "order_id"
+   ],
+   []
+  ],
+  "return_item": [
+   "give back one item for a refund; one request per item",
+   [
+    "order_id",
+    "item"
+   ],
+   []
+  ],
+  "exchange_item": [
+   "swap one item for another size or colour",
+   [
+    "order_id",
+    "item",
+    "new_variant"
+   ],
+   []
+  ],
+  "change_address": [
+   "change the delivery address",
+   [
+    "order_id",
+    "city",
+    "district",
+    "building_no"
+   ],
+   []
+  ],
+  "report_not_received": [
+   "the order is marked delivered but did not arrive",
+   [
+    "order_id"
+   ],
+   []
+  ],
+  "order_status": [
+   "ask where an order is or when it arrives",
+   [
+    "order_id"
+   ],
+   []
+  ]
+ },
+ "slots": {
+  "order_id": "as written, e.g. W1234",
+  "item": [
+   "headphones",
+   "earbuds",
+   "perfume",
+   "shoes",
+   "phone_case",
+   "dress",
+   "shirt",
+   "hoodie",
+   "other"
+  ],
+  "new_variant": "size or colour as written",
+  "city": "Arabic name",
+  "district": "Arabic name",
+  "building_no": "digits"
+ },
+ "constraints": {
+  "defective": "says the item is faulty",
+  "not_defective": "says the item has no fault",
+  "item_opened": "says an item was opened or used",
+  "paid_cash_on_delivery": "says they paid cash on delivery",
+  "asks_refund_amount": "asks how much will be refunded",
+  "asks_refund_method": "asks how the refund will be paid"
+ }
+}

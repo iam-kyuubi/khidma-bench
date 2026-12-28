@@ -144,6 +144,11 @@ def run_task(task: dict, model: str, user_model: str, trial: int, commit: str = 
     }
 
 
+def separate_cache(phase: str) -> None:
+    """Each phase keeps its own replies, so a study run never replays an answer from development or the pilot."""
+    os.environ["KHIDMA_CACHE"] = str(ROOT / ".cache" / "llm" / phase)
+
+
 def finished(path: Path, key=lambda r: (r["id"], r["trial"])) -> set:
     if not path.exists():
         return set()
@@ -158,6 +163,7 @@ def main(argv=None) -> int:
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--ids", default="", help="dev only: comma-separated task ids")
     a = ap.parse_args(argv)
+    separate_cache(a.phase)
     tasks = load_tasks()
     if a.phase == "pilot":
         tasks = [t for t in tasks if t["goal_id"] in PILOT_GOALS]

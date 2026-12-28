@@ -151,6 +151,15 @@ def test_pilot_goals_are_balanced():
     assert sorted(g[0] for g in run.PILOT_GOALS) == ["c"] * 4 + ["r"] * 4 + ["t"] * 4
 
 
+def test_phases_do_not_share_cached_replies(monkeypatch):
+    monkeypatch.setenv("KHIDMA_CACHE", "x")
+    paths = set()
+    for phase in ("dev", "pilot", "main"):
+        run.separate_cache(phase)
+        paths.add(run.os.environ["KHIDMA_CACHE"])
+    assert len(paths) == 3
+
+
 # --- understanding
 
 def test_first_json_skips_reasoning_and_fences():

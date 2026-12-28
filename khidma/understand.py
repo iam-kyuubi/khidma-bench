@@ -15,7 +15,7 @@ from collections import Counter
 from khidma.jsonout import first_json
 from khidma.llm import LLMError, chat
 from khidma.normalize import normalize
-from khidma.run import ROOT, finished, git_commit, load_tasks, schedule
+from khidma.run import ROOT, finished, git_commit, load_tasks, schedule, separate_cache
 
 PROMPT = """Read one message from a customer of {context}. Say what the customer asks for. Do not answer the customer.
 
@@ -104,6 +104,7 @@ def main(argv=None) -> int:
     ap.add_argument("--model", required=True)
     ap.add_argument("--ids", default="", help="development only: writes to .cache, not to the study")
     a = ap.parse_args(argv)
+    separate_cache("dev" if a.ids else "understanding")
     tasks, commit = load_tasks(), git_commit()
     if a.ids:
         tasks = [t for t in tasks if t["id"] in a.ids.split(",")]

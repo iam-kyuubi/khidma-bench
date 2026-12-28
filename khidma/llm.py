@@ -77,7 +77,7 @@ def _cache_dir() -> Path:
 
 
 def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
-         temperature: float = 0.0, seed_tag: str = "", timeout: float = 90) -> dict:
+         temperature: float = 0.0, seed_tag: str = "", timeout: float = 240) -> dict:
     """One chat completion. Returns the raw assistant message dict plus 'usage'.
 
     seed_tag separates otherwise identical requests (e.g. trial index) in the cache.

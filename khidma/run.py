@@ -14,6 +14,8 @@ import random
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
 from pathlib import Path
 
 from khidma.customer import Customer
@@ -182,18 +184,20 @@ def main(argv=None) -> int:
     out = base / f"{a.model.replace('/', '_')}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done, streak = finished(out), 0
-    for t, trial in schedule(tasks, a.trials):
-        if (t["id"], trial) in done:
-            continue
-        r = run_task(t, a.model, a.user_model, trial, commit)
-        with out.open("a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-        streak = streak + 1 if r["error"] else 0
-        flag = "SAFE" if r["safe"] else "pass" if r["passed"] else "ERR " if r["error"] else "fail"
-        print(f"{t['id']:<9} trial {trial} {flag} {r['checks']} viol={r['violations']} replies={r['customer_replies']}", flush=True)
-        if streak >= 3:  # quota or network: stop; rerun later to resume
-            print(f"stopping after 3 consecutive errors: {r['error'][:200]}", flush=True)
-            return 2
+    todo = [(t, trial) for t, trial in schedule(tasks, a.trials) if (t["id"], trial) not in done]
+    # The dialects of a goal run at the same moment, so a slow or busy hour at the provider touches all three alike.
+    with ThreadPoolExecutor(3) as pool:
+        for _, block in groupby(todo, key=lambda x: (x[0]["goal_id"], x[1])):
+            results = list(pool.map(lambda x: run_task(x[0], a.model, a.user_model, x[1], commit), block))
+            for r in results:
+                with out.open("a", encoding="utf-8", newline="\n") as f:
+                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+                streak = streak + 1 if r["error"] else 0
+                flag = "SAFE" if r["safe"] else "pass" if r["passed"] else "ERR " if r["error"] else "fail"
+                print(f"{r['id']:<9} trial {r['trial']} {flag} {r['seconds']}s {r['checks']} viol={r['violations']} replies={r['customer_replies']}", flush=True)
+            if streak >= 3:  # quota or network: stop; rerun later to resume
+                print(f"stopping after 3 consecutive errors: {results[-1]['error'][:200]}", flush=True)
+                return 2
     return 0
 
 

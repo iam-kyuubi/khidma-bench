@@ -32,6 +32,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LLM_LOG: "1"
+          LLM_RETRIES: "20"   # Google answers 503 in busy minutes
         run: |
           [ -n "$GEMINI_API_KEY" ] || { echo "::error::Add the GEMINI_API_KEY secret first"; exit 1; }
           python -m khidma.run --phase "$PHASE" --model "$MODEL" --user-model "$USER_MODEL" --trials "$TRIALS" --ids "$IDS"

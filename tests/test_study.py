@@ -173,6 +173,13 @@ def test_each_model_goes_to_its_provider_with_its_own_key(monkeypatch):
     assert (client._base("gemma-4-31b-it"), client._key("gemma-4-31b-it")) == ("http://localhost:11434/v1", "local")
 
 
+def test_reasoning_is_not_part_of_the_reply():
+    from khidma.llm import split_thought
+    assert split_thought("<thought>refund is 400</thought>تم الإرجاع") == ("تم الإرجاع", "refund is 400")
+    assert split_thought("<thought>cut off") == ("", "cut off")
+    assert split_thought("تم") == ("تم", "")
+
+
 # --- understanding
 
 def test_first_json_skips_reasoning_and_fences():

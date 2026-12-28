@@ -8,6 +8,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
+import sys
 import time
 from pathlib import Path
 
@@ -56,6 +58,18 @@ def _base(model: str) -> str:
     return os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
 
 
+def split_thought(text: str) -> tuple[str, str]:
+    """Gemma returns its reasoning inside the reply as <thought>...</thought>. The customer must never see it and
+    it must never count as something the agent said. Returns (reply, reasoning)."""
+    thoughts = re.findall(r"<thought>(.*?)(?:</thought>|\Z)", text, flags=re.S)
+    return re.sub(r"<thought>.*?(?:</thought>|\Z)", "", text, flags=re.S).strip(), "\n".join(thoughts)
+
+
+def _log(model: str, what: str, t0: float) -> None:
+    if os.getenv("LLM_LOG"):
+        print(f"    {model} {what} {time.time() - t0:.1f}s", file=sys.stderr, flush=True)
+
+
 def _cache_dir() -> Path:
     p = Path(os.getenv("KHIDMA_CACHE", ROOT / ".cache"))
     p.mkdir(parents=True, exist_ok=True)
@@ -79,14 +93,17 @@ def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
     retries = int(os.getenv("LLM_RETRIES", "8"))
     r = None
     for attempt in range(retries + 1):
+        t0 = time.time()
         try:
             r = httpx.post(f"{_base(model)}/chat/completions", json=body, timeout=timeout,
                            headers={"Authorization": f"Bearer {_key(model)}"})
         except httpx.HTTPError as e:
+            _log(model, type(e).__name__, t0)
             if attempt == retries:
                 raise LLMError(f"network: {e!r}") from e
             time.sleep(2 ** min(attempt, 5))
             continue
+        _log(model, f"{r.status_code} {'' if r.status_code == 200 else r.text[:300]!r}", t0)
         if r.status_code in (429, 500, 502, 503) and attempt < retries:
             try:
                 wait = float(r.headers.get("retry-after") or 2 ** min(attempt, 6))
@@ -104,7 +121,8 @@ def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
         msg = data["choices"][0]["message"]
     except (ValueError, KeyError, IndexError) as e:
         raise LLMError(f"bad response body: {r.text[:200]}") from e
-    out = {"role": "assistant", "content": msg.get("content") or "",
+    content, thought = split_thought(msg.get("content") or "")
+    out = {"role": "assistant", "content": content, "thought": thought,
            "tool_calls": msg.get("tool_calls") or [], "usage": data.get("usage", {})}
     cfile.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out

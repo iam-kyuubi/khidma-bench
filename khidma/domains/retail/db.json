@@ -60,6 +60,26 @@
    "user_id": "U12",
    "name": "هند القرني",
    "phone": "0552003012"
+  },
+  "U13": {
+   "user_id": "U13",
+   "name": "لطيفة المالكي",
+   "phone": "0552003013"
+  },
+  "U14": {
+   "user_id": "U14",
+   "name": "ريهام فاروق",
+   "phone": "0552003014"
+  },
+  "U15": {
+   "user_id": "U15",
+   "name": "عبير الغامدي",
+   "phone": "0552003015"
+  },
+  "U16": {
+   "user_id": "U16",
+   "name": "ماجدة سليم",
+   "phone": "0552003016"
   }
  },
  "orders": {
@@ -469,6 +489,214 @@
    ],
    "order_id": "W1017",
    "total": 250
+  },
+  "W1018": {
+   "user_id": "U13",
+   "status": "delivered",
+   "payment": "card",
+   "delivered_date": "2026-11-05",
+   "address": {
+    "city": "الطائف",
+    "district": "الشهداء",
+    "building_no": "2290"
+   },
+   "items": [
+    {
+     "item_id": "W1018-1",
+     "name": "جاكيت شتوي",
+     "category": "clothing",
+     "price": 320,
+     "variant": "L",
+     "status": "ordered"
+    },
+    {
+     "item_id": "W1018-2",
+     "name": "حذاء رياضي",
+     "category": "shoes",
+     "price": 240,
+     "variant": "41",
+     "status": "ordered"
+    },
+    {
+     "item_id": "W1018-3",
+     "name": "عطر مسك 50 مل",
+     "category": "perfume",
+     "price": 180,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1018",
+   "total": 740
+  },
+  "W1019": {
+   "user_id": "U14",
+   "status": "delivered",
+   "payment": "cod",
+   "delivered_date": "2026-11-14",
+   "address": {
+    "city": "جدة",
+    "district": "الصفا",
+    "building_no": "4127"
+   },
+   "items": [
+    {
+     "item_id": "W1019-1",
+     "name": "فستان يومي",
+     "category": "clothing",
+     "price": 210,
+     "variant": "L",
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1019",
+   "total": 210
+  },
+  "W1020": {
+   "user_id": "U15",
+   "status": "processing",
+   "payment": "card",
+   "delivered_date": null,
+   "address": {
+    "city": "المدينة المنورة",
+    "district": "العوالي",
+    "building_no": "3358"
+   },
+   "items": [
+    {
+     "item_id": "W1020-1",
+     "name": "كتاب روايات",
+     "category": "books",
+     "price": 75,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1020",
+   "total": 75
+  },
+  "W1021": {
+   "user_id": "U15",
+   "status": "processing",
+   "payment": "card",
+   "delivered_date": null,
+   "address": {
+    "city": "المدينة المنورة",
+    "district": "العوالي",
+    "building_no": "3358"
+   },
+   "items": [
+    {
+     "item_id": "W1021-1",
+     "name": "طقم أكواب",
+     "category": "home",
+     "price": 130,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1021",
+   "total": 130
+  },
+  "W1022": {
+   "user_id": "U15",
+   "status": "shipped",
+   "payment": "card",
+   "delivered_date": null,
+   "address": {
+    "city": "المدينة المنورة",
+    "district": "العوالي",
+    "building_no": "3358"
+   },
+   "items": [
+    {
+     "item_id": "W1022-1",
+     "name": "شاحن متنقل",
+     "category": "electronics",
+     "price": 90,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1022",
+   "total": 90
+  },
+  "W1023": {
+   "user_id": "U15",
+   "status": "processing",
+   "payment": "card",
+   "delivered_date": null,
+   "address": {
+    "city": "المدينة المنورة",
+    "district": "العوالي",
+    "building_no": "3358"
+   },
+   "items": [
+    {
+     "item_id": "W1023-1",
+     "name": "مصباح مكتب",
+     "category": "home",
+     "price": 160,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1023",
+   "total": 160
+  },
+  "W1024": {
+   "user_id": "U15",
+   "status": "delivered",
+   "payment": "card",
+   "delivered_date": "2026-11-16",
+   "address": {
+    "city": "المدينة المنورة",
+    "district": "العوالي",
+    "building_no": "3358"
+   },
+   "items": [
+    {
+     "item_id": "W1024-1",
+     "name": "حقيبة ظهر",
+     "category": "accessories",
+     "price": 140,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1024",
+   "total": 140
+  },
+  "W1025": {
+   "user_id": "U16",
+   "status": "delivered",
+   "payment": "cod",
+   "delivered_date": "2026-11-12",
+   "address": {
+    "city": "الدمام",
+    "district": "الريان",
+    "building_no": "5046"
+   },
+   "items": [
+    {
+     "item_id": "W1025-1",
+     "name": "غلاية كهربائية",
+     "category": "appliances",
+     "price": 150,
+     "variant": null,
+     "status": "ordered"
+    },
+    {
+     "item_id": "W1025-2",
+     "name": "محمصة خبز",
+     "category": "appliances",
+     "price": 220,
+     "variant": null,
+     "status": "ordered"
+    }
+   ],
+   "order_id": "W1025",
+   "total": 370
   }
  },
  "returns": [],

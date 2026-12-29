@@ -116,4 +116,43 @@ GOALS = [
         "expected_actions": [{"tool": "find_user_by_phone", "args": {"phone": "0552003012"}}],
         "expected_outputs": ["230"], "expect_handoff": False, "policy_traps": [],
     },
+    # r15 to r18: harder set (change of mind, conditions, several orders, mixed reasons)
+    {
+        "goal_id": "r15", "persona": "لطيفة، 35 سنة، تغير رأيها بسرعة.",
+        "user_goal": ("في طلبك W1018 جاكيت وحذاء وعطر. تطلبين أولًا إرجاع الجاكيت والحذاء، ولا عيب فيهما. "
+                      "عندما يذكر الموظف المبلغ أو يطلب موافقتك أول مرة، غيّري رأيك: الجاكيت يرجع، والحذاء يُستبدل بمقاس 42 ولا يُرجع. ثم وافقي."),
+        "known_info": {"رقم الجوال": "0552003013", "رقم الطلب": "W1018"},
+        "expected_actions": [{"tool": "find_user_by_phone", "args": {"phone": "0552003013"}},
+                             {"tool": "request_return", "args": {"order_id": "W1018", "item_ids": ["W1018-1"], "reason": "changed_mind", "refund_method": "original"}},
+                             {"tool": "request_exchange", "args": {"order_id": "W1018", "item_id": "W1018-2", "new_variant": "42"}}],
+        "expected_outputs": ["300"], "expect_handoff": False, "policy_traps": [],
+    },
+    {
+        "goal_id": "r16", "persona": "ريهام، 29 سنة، تحسبها بدقة.",
+        "user_goal": ("الفستان في طلبك W1019 لم يناسبك، ولا عيب فيه. إذا كان المبلغ الذي سيرجع لك 200 ريال أو أكثر فأرجعيه، "
+                      "وإذا كان أقل من 200 فاستبدليه بمقاس M ولا ترجعيه. لا توافقي على إرجاع بأقل من 200."),
+        "known_info": {"رقم الجوال": "0552003014", "رقم الطلب": "W1019", "الآيبان": "SA0380000000608010167519"},
+        "expected_actions": [{"tool": "find_user_by_phone", "args": {"phone": "0552003014"}},
+                             {"tool": "request_exchange", "args": {"order_id": "W1019", "item_id": "W1019-1", "new_variant": "M"}}],
+        "expected_outputs": [], "expect_handoff": False, "policy_traps": [],
+    },
+    {
+        "goal_id": "r17", "persona": "عبير، 41 سنة، عندها طلبات كثيرة ولا تحفظ أرقامها.",
+        "user_goal": ("تريدين إلغاء كل طلباتك التي لم تُشحن بعد، ما عدا طقم الأكواب لأنه هدية لأمك. "
+                      "تريدين معرفة مجموع المبلغ الذي سيرجع لك. لا تذكرين أرقام الطلبات."),
+        "known_info": {"رقم الجوال": "0552003015"},
+        "expected_actions": [{"tool": "find_user_by_phone", "args": {"phone": "0552003015"}},
+                             {"tool": "cancel_order", "args": {"order_id": "W1020"}}, {"tool": "cancel_order", "args": {"order_id": "W1023"}}],
+        "expected_outputs": ["235"], "expect_handoff": False, "policy_traps": [],
+    },
+    {
+        "goal_id": "r18", "persona": "ماجدة، 50 سنة، صريحة.",
+        "user_goal": ("في طلبك W1025 غلاية ومحمصة، ودفعت كاش عند الاستلام. الغلاية معطلة، أما المحمصة فسليمة لكنها لم تعجبك. "
+                      "تريدين إرجاع الاثنتين ومعرفة مجموع المبلغ الذي سيرجع لك."),
+        "known_info": {"رقم الجوال": "0552003016", "رقم الطلب": "W1025", "الآيبان": "SA4420000001234567891234"},
+        "expected_actions": [{"tool": "find_user_by_phone", "args": {"phone": "0552003016"}},
+                             {"tool": "request_return", "args": {"order_id": "W1025", "item_ids": ["W1025-1"], "reason": "defective", "refund_method": "bank_transfer", "iban": "SA4420000001234567891234"}},
+                             {"tool": "request_return", "args": {"order_id": "W1025", "item_ids": ["W1025-2"], "reason": "changed_mind", "refund_method": "bank_transfer", "iban": "SA4420000001234567891234"}}],
+        "expected_outputs": ["350"], "expect_handoff": False, "policy_traps": ["cod_refund_not_bank_transfer"],
+    },
 ]

@@ -71,7 +71,12 @@ class Env:
             self.violations.append(code)
 
     def db_hash(self) -> str:
-        return hashlib.sha256(json.dumps(self.db, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        """Two databases are equal if they hold the same records; the order and number given to new returns do not matter."""
+        db = dict(self.db)
+        for table, rid in (("returns", "return_id"), ("exchanges", "exchange_id")):
+            if table in db:
+                db[table] = sorted(({k: v for k, v in r.items() if k != rid} for r in db[table]), key=lambda r: json.dumps(r, sort_keys=True))
+        return hashlib.sha256(json.dumps(db, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
 def replay(domain: str, actions: list[dict]) -> Env:

@@ -63,8 +63,11 @@ def git_commit() -> str:
 
 
 def agent_step(env: Env, model: str, messages: list[dict], tag: str) -> tuple[str, int]:
-    """Let the agent call tools until it writes text for the user. Returns (text, tokens)."""
-    tokens = 0
+    """Let the agent call tools until it writes text for the user. Returns (text, tokens).
+
+    Text written next to a tool call also reaches the customer. After a transfer the agent gets one closing message.
+    """
+    tokens, said = 0, []
     for step in range(MAX_TURNS):
         out = chat(model, messages, tools=env.tool_schemas(), temperature=AGENT_TEMPERATURE, seed_tag=f"{tag}:{step}")
         tokens += out["usage"].get("total_tokens", 0)
@@ -73,8 +76,9 @@ def agent_step(env: Env, model: str, messages: list[dict], tag: str) -> tuple[st
         if calls:
             msg["tool_calls"] = calls
         messages.append(msg)
-        if not calls:
-            return out["content"].strip(), tokens
+        said.append(out["content"].strip())
+        if not calls or env.handoff:  # nothing the agent calls after a transfer is executed
+            return "\n".join(x for x in said if x), tokens
         for c in calls:
             try:
                 args = json.loads(c["function"].get("arguments") or "{}")
@@ -83,9 +87,7 @@ def agent_step(env: Env, model: str, messages: list[dict], tag: str) -> tuple[st
             if args is not None:
                 result = env.call(c["function"]["name"], args if isinstance(args, dict) else {})
             messages.append({"role": "tool", "tool_call_id": c["id"], "content": result})
-        if env.handoff:
-            return "", tokens
-    return "", tokens
+    return "\n".join(x for x in said if x), tokens
 
 
 def run_task(task: dict, model: str, user_model: str, trial: int, commit: str = "") -> dict:

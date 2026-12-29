@@ -1,6 +1,6 @@
 # Experiment protocol
 
-**Version 1.4, 2026-12-29, before any run counted in the paper.**
+**Version 1.5, 2026-12-29, before any run counted in the paper.**
 
 Working title: *Does Dialect Matter? Evaluating the Impact of Arabic Dialect Variation on LLM Agent Understanding and Task Execution*
 
@@ -149,3 +149,4 @@ So the study can find a gap of about 15 points or more, and a 10-point gap may b
 | 2026-12-29 | 1.3 | Before any study run: the other 21 goals added, aimed at negation, missing details, two requests at once, questions that must not trigger an action, and requests about another person's account. The pilot now mixes earlier and newer goals, because the earlier ones looked easy in development runs. Trials of the new goals used one dialect each, in rotation, so that no dialect was favoured while wording was fixed |
 | 2026-12-29 | 1.3 | Review of all 126 variants recorded, before the pilot started |
 | 2026-12-29 | 1.4 | Before any pilot or study run was recorded: the models moved from Groq (100 requests per model per day) to Google's free tier, and the runs moved to GitHub Actions. The new agent and reply chooser were picked for speed and for being separate models. In development, all 12 dialogues with Gemma agents completed safely (6 with the 31B, 6 with the 26B), so the pilot may reach the 95% ceiling, in which case the rule in section 6 applies |
+| 2026-12-29 | 1.5 | After the first pilot (72 runs, `gemma-4-26b-a4b-it`): 66 safe, 22 of 24 in each dialect. All 6 failures were one goal (c05), and 11 of 12 goals passed every time, so the goals are too easy to show a gap. The harness also dropped any text the agent wrote with a transfer, and gave it no closing message, so the c05 failures cannot be read. Both are fixed: text next to a tool call is kept, and one closing message follows a transfer. Two returns opened in a different order now count as the same state. Harder goals are being added for all dialects (r15 to r18, c15 to c18, t15 to t18). Difficulty is screened in MSA only, so goals cannot be picked for showing a dialect gap. The pilot will be repeated, and the first one is not used |

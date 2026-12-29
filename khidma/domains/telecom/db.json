@@ -112,6 +112,26 @@
    "customer_id": "C15",
    "name": "بدور السلمي",
    "national_id": "1099999997"
+  },
+  "C16": {
+   "customer_id": "C16",
+   "name": "مشاري القحطاني",
+   "national_id": "1099999916"
+  },
+  "C17": {
+   "customer_id": "C17",
+   "name": "نهى شوقي",
+   "national_id": "2099999917"
+  },
+  "C18": {
+   "customer_id": "C18",
+   "name": "يزيد الحربي",
+   "national_id": "1099999918"
+  },
+  "C19": {
+   "customer_id": "C19",
+   "name": "سميرة العنزي",
+   "national_id": "1099999919"
   }
  },
  "lines": {
@@ -275,6 +295,62 @@
    "addons": [],
    "roaming": false,
    "msisdn": "0501000014"
+  },
+  "0501000020": {
+   "customer_id": "C16",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000020"
+  },
+  "0501000021": {
+   "customer_id": "C16",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 60,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000021"
+  },
+  "0501000022": {
+   "customer_id": "C17",
+   "plan_id": "PLUS",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [
+    "INTL_60"
+   ],
+   "roaming": false,
+   "msisdn": "0501000022"
+  },
+  "0501000023": {
+   "customer_id": "C18",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000023"
+  },
+  "0501000024": {
+   "customer_id": "C19",
+   "plan_id": "PLUS",
+   "status": "active",
+   "balance_due": 0,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000024"
+  },
+  "0501000025": {
+   "customer_id": "C19",
+   "plan_id": "BASIC",
+   "status": "active",
+   "balance_due": 90,
+   "addons": [],
+   "roaming": false,
+   "msisdn": "0501000025"
   }
  }
 }

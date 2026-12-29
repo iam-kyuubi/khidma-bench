@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from customer_texts import COMMON, DIALECTS, INFO, TEXTS  # noqa: E402
 
 DOMAINS = ["retail", "clinic", "telecom"]
-VERSION = "0.4"
+VERSION = "0.5"
 REVIEWS = ROOT / "tasks" / "reviews.json"
 
 

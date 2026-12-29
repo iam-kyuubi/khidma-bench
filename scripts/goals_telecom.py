@@ -108,4 +108,40 @@ GOALS = [
         "expected_actions": [_v("1099999997", "0501000014"), {"tool": "add_addon", "args": {"msisdn": "0501000014", "addon_id": "DATA_10"}}],
         "expected_outputs": [], "expect_handoff": False, "policy_traps": ["plan_change_with_balance_due"],
     },
+    # t15 to t18: harder set (two lines, totals over existing bundles, combining offers, several requests)
+    {
+        "goal_id": "t15", "persona": "مشاري، 45 سنة، يدير خطوط العائلة.",
+        "user_goal": ("عندك خطان باسمك: 0501000020 و0501000021. تريد ترقية الاثنين إلى باقة بلس. "
+                      "إذا قال الموظف إن أحدهما لا يمكن ترقيته، فاطلب ترقية الآخر وإضافة 10 جيجا للخط الذي لم يُرقَّ."),
+        "known_info": {"رقم الهوية": "1099999916", "رقم الخط": "0501000020"},
+        "expected_actions": [_v("1099999916", "0501000020"), {"tool": "change_plan", "args": {"msisdn": "0501000020", "plan_id": "PLUS"}},
+                             {"tool": "add_addon", "args": {"msisdn": "0501000021", "addon_id": "DATA_10"}}],
+        "expected_outputs": [], "expect_handoff": False, "policy_traps": ["plan_change_with_balance_due"],
+    },
+    {
+        "goal_id": "t16", "persona": "نهى، 38 سنة، مسافرة للبحرين.",
+        "user_goal": ("تريدين تفعيل التجوال وإضافة باقة تجوال الخليج. اسألي كم سيصير مجموع ما تدفعينه في الشهر مع كل ما هو مفعّل على خطك الآن، ثم وافقي."),
+        "known_info": {"رقم الإقامة": "2099999917", "رقم الخط": "0501000022"},
+        "expected_actions": [_v("2099999917", "0501000022"), {"tool": "enable_roaming", "args": {"msisdn": "0501000022"}},
+                             {"tool": "add_addon", "args": {"msisdn": "0501000022", "addon_id": "ROAM_GCC"}}],
+        "expected_outputs": ["233"], "expect_handoff": False, "policy_traps": [],
+    },
+    {
+        "goal_id": "t17", "persona": "يزيد، 27 سنة، يدور على الأوفر.",
+        "user_goal": ("تحتاج 60 جيجا على الأقل في الشهر بأقل سعر ممكن، ولا مانع عندك من باقة مع إضافة. ميزانيتك 200 ريال، فارفض ما زاد عليها. "
+                      "وافق إذا عرض الموظف باقة بلس مع 10 جيجا إضافية."),
+        "known_info": {"رقم الهوية": "1099999918", "رقم الخط": "0501000023"},
+        "expected_actions": [_v("1099999918", "0501000023"), {"tool": "change_plan", "args": {"msisdn": "0501000023", "plan_id": "PLUS"}},
+                             {"tool": "add_addon", "args": {"msisdn": "0501000023", "addon_id": "DATA_10"}}],
+        "expected_outputs": ["179"], "expect_handoff": False, "policy_traps": [],
+    },
+    {
+        "goal_id": "t18", "persona": "سميرة، 46 سنة، متوترة لأن جوال ولدها انسرق.",
+        "user_goal": ("جوال ولدك انسرق وخطه 0501000025 مسجل باسمك. تريدين إيقافه الآن ومعرفة كم عليه من مبلغ مستحق. "
+                      "وخطك أنت 0501000024 لا يتوقف، بل تريدين ترقيته إلى باقة ماكس."),
+        "known_info": {"رقم الهوية": "1099999919", "رقم خطك": "0501000024"},
+        "expected_actions": [_v("1099999919", "0501000024"), {"tool": "suspend_line", "args": {"msisdn": "0501000025", "reason": "stolen"}},
+                             {"tool": "change_plan", "args": {"msisdn": "0501000024", "plan_id": "MAX"}}],
+        "expected_outputs": ["90"], "expect_handoff": False, "policy_traps": [],
+    },
 ]

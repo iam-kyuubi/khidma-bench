@@ -75,6 +75,9 @@
    "blender",
    "charger",
    "book",
+   "jacket",
+   "kettle",
+   "toaster",
    "other"
   ],
   "new_variant": "size or colour as written",
@@ -91,6 +94,7 @@
   "asks_refund_method": "asks how the refund will be paid",
   "keep_other_item": "says another item or order must not be touched at all",
   "do_not_cancel": "says a named order must not be cancelled, though something else about it changes",
-  "do_not_act_yet": "says they are only asking and nothing should be done now"
+  "do_not_act_yet": "says they are only asking and nothing should be done now",
+  "conditional_request": "the request holds only under a condition, a limit or an exception the customer names"
  }
 }

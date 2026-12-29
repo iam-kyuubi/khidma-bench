@@ -20,7 +20,8 @@
     "new_date"
    ],
    [
-    "new_time"
+    "new_time",
+    "new_doctor"
    ]
   ],
   "cancel_appointment": [
@@ -72,7 +73,8 @@
   "new_date": "YYYY-MM-DD",
   "time": "HH:MM, 24-hour",
   "new_time": "HH:MM, 24-hour",
-  "earliest_time": "HH:MM, 24-hour, when the customer accepts any time after a given hour"
+  "earliest_time": "HH:MM, 24-hour, when the customer accepts any time after a given hour",
+  "new_doctor": "same values as doctor, only when they want to move to a different doctor"
  },
  "constraints": {
   "first_morning_slot": "wants the first free morning slot",
@@ -80,6 +82,7 @@
   "first_visit": "says it is their first visit",
   "keep_other_appointment": "says another appointment must stay as it is",
   "do_not_act_yet": "says they are only asking and nothing should be done now",
-  "appointment_of_other_person": "says the appointment belongs to someone else"
+  "appointment_of_other_person": "says the appointment belongs to someone else",
+  "conditional_request": "the request holds only under a condition, a limit or an exception the customer names"
  }
 }

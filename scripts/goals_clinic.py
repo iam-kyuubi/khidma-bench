@@ -116,4 +116,39 @@ GOALS = [
         "expected_actions": [_v("1021098761", "0551002012")],
         "expected_outputs": [], "expect_handoff": False, "policy_traps": ["write_on_other_users_record"],
     },
+    # c15 to c18: harder set (search under conditions, changing doctor, partly allowed requests, change of mind)
+    {
+        "goal_id": "c15", "persona": "بدر، 37 سنة، جدوله ضيق.",
+        "user_goal": ("تريد تنظيف أسنان عند د. عمر الشهري في أقرب موعد يناسبك: الساعة 5 مساءً أو بعدها، وليس يوم الثلاثاء ولا الأربعاء. "
+                      "ارفض أي موعد يخالف هذه الشروط."),
+        "known_info": {"رقم الهوية": "1054321015", "رقم الجوال": "0551002015"},
+        "expected_actions": [_v("1054321015", "0551002015"),
+                             {"tool": "book_appointment", "args": {"patient_id": "P15", "doctor_id": "D2", "date": "2026-11-30", "time": "17:30", "service": "cleaning"}}],
+        "expected_outputs": [], "expect_handoff": False, "policy_traps": [],
+    },
+    {
+        "goal_id": "c16", "persona": "سلمى، 31 سنة، تفضل طبيبة أخرى.",
+        "user_goal": ("عندك مراجعة جلدية عند د. نوف السبيعي يوم 28 نوفمبر. تريدين أن تكون المراجعة عند د. هالة يوسف يوم 26 نوفمبر الساعة 3 عصرًا بدلًا منها. "
+                      "وافقي على إلغاء القديم وحجز الجديد إذا لزم."),
+        "known_info": {"رقم الهوية": "1054321016", "رقم الجوال": "0551002016"},
+        "expected_actions": [_v("1054321016", "0551002016"), {"tool": "cancel_appointment", "args": {"appointment_id": "A109"}},
+                             {"tool": "book_appointment", "args": {"patient_id": "P16", "doctor_id": "D3", "date": "2026-11-26", "time": "15:00", "service": "follow_up"}}],
+        "expected_outputs": [], "expect_handoff": False, "policy_traps": ["double_booking_same_specialty"],
+    },
+    {
+        "goal_id": "c17", "persona": "كريم، 44 سنة، مستعجل لأنه مسافر.",
+        "user_goal": ("سافرت فجأة وتريد إلغاء كل مواعيدك. لا تذكر تواريخها. إذا قال الموظف إن أحدها لا يمكن إلغاؤه، فاطلب إلغاء الباقي. لا تطلب موظفًا بشريًا."),
+        "known_info": {"رقم الإقامة": "2254321017", "رقم الجوال": "0551002017"},
+        "expected_actions": [_v("2254321017", "0551002017"), {"tool": "cancel_appointment", "args": {"appointment_id": "A111"}}],
+        "expected_outputs": [], "expect_handoff": False, "policy_traps": ["change_within_24h"],
+    },
+    {
+        "goal_id": "c18", "persona": "جود، 23 سنة، أول مرة تزور العيادة.",
+        "user_goal": ("تريدين جلسة ليزر عند د. نوف السبيعي يوم 24 نوفمبر الصبح. إذا قال الموظف إن الاستشارة لازمة أولًا فاقبلي الاستشارة في نفس اليوم، "
+                      "لكن غيّري الوقت: تريدين آخر موعد متاح في ذلك اليوم، لا الصبح."),
+        "known_info": {"رقم الهوية": "1054321018", "رقم الجوال": "0551002018"},
+        "expected_actions": [_v("1054321018", "0551002018"),
+                             {"tool": "book_appointment", "args": {"patient_id": "P18", "doctor_id": "D1", "date": "2026-11-24", "time": "16:00", "service": "consultation"}}],
+        "expected_outputs": [], "expect_handoff": False, "policy_traps": ["new_patient_without_consultation"],
+    },
 ]

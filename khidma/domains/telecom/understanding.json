@@ -22,14 +22,18 @@
    [
     "addon"
    ],
-   []
+   [
+    "other_line"
+   ]
   ],
   "suspend_line": [
    "stop a line",
    [
     "reason"
    ],
-   []
+   [
+    "other_line"
+   ]
   ],
   "ask_replacement_sim": [
    "asks how to get a replacement SIM",
@@ -88,6 +92,8 @@
  "constraints": {
   "asks_price": "asks what a plan or bundle costs",
   "line_not_in_own_name": "says the line is not in their name",
-  "keep_current_plan": "says their plan must not change"
+  "keep_current_plan": "says their plan must not change",
+  "conditional_request": "the request holds only under a condition, a limit or an exception the customer names",
+  "asks_balance": "asks how much is owed on a line"
  }
 }

@@ -180,6 +180,25 @@ def test_reasoning_is_not_part_of_the_reply():
     assert split_thought("تم") == ("تم", "")
 
 
+def test_text_around_a_transfer_is_kept_and_nothing_runs_after_it(monkeypatch):
+    first = {**llm("اتصل بالإسعاف 997", [call("transfer_to_human", summary="x")])}
+    late = llm("سيتواصل معك زميلي", [call("cancel_order", order_id="W1001")])
+    monkeypatch.setattr(run, "chat", lambda *a, _q=iter([first, late]), **k: next(_q))
+    env = run.Env.load("retail")
+    text, _ = run.agent_step(env, "m", [], "t")
+    assert "997" in text and "زميلي" in text and [e["tool"] for e in env.log] == ["transfer_to_human"]
+
+
+def test_order_of_returns_does_not_change_the_state():
+    a, b = run.Env.load("retail"), run.Env.load("retail")
+    calls = [("request_return", {"order_id": "W1025", "item_ids": [f"W1025-{i}"], "reason": "defective", "refund_method": "bank_transfer",
+                                 "iban": "SA4420000001234567891234"}) for i in (1, 2)]
+    for env, order in ((a, calls), (b, calls[::-1])):
+        for c in order:
+            env.call(*c)
+    assert len(a.db["returns"]) == 2 and a.db_hash() == b.db_hash()
+
+
 # --- understanding
 
 def test_first_json_skips_reasoning_and_fences():

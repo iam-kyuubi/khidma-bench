@@ -1,0 +1,51 @@
+name: small
+# Development only: small open models on the runner's own CPU, one job per model, transcripts kept as artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      models: { type: string, description: "JSON list of Ollama tags", default: '["qwen3.5:4b"]' }
+      user_model: { type: string, default: gemini-3.5-flash-lite }
+      ids: { type: string, description: "comma-separated task ids" }
+permissions:
+  contents: read
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(inputs.models) }}
+    env:
+      MODEL: ${{ matrix.model }}
+      USER_MODEL: ${{ inputs.user_model }}
+      IDS: ${{ inputs.ids }}
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "60m"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Start Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > ollama.log 2>&1 &
+          sleep 5
+          ollama pull "$MODEL"
+          ollama --version; ollama list; nproc; free -g
+      - name: Run
+        timeout-minutes: 110
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_LOG: "1"
+          LLM_RETRIES: "20"
+        run: python -m khidma.run --phase dev --model "ollama/$MODEL" --user-model "$USER_MODEL" --ids "$IDS"
+      - name: Artifact name
+        if: always()
+        run: echo "NAME=dev-${MODEL//[:\/]/_}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ env.NAME }}", path: .cache/dev, include-hidden-files: true, if-no-files-found: ignore }

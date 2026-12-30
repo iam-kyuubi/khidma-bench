@@ -168,6 +168,7 @@ def test_each_model_goes_to_its_provider_with_its_own_key(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "groq")
     assert (client._base("gemma-4-31b-it"), client._key("gemma-4-31b-it")) == (client.GOOGLE_BASE, "google")
     assert "groq.com" in client._base("openai/gpt-oss-20b") and client._key("openai/gpt-oss-20b") == "groq"
+    assert "localhost:11434" in client._base("ollama/qwen3.5:4b") and client._key("ollama/qwen3.5:4b") == "ollama"
     monkeypatch.setenv("LLM_BASE_URL", "http://localhost:11434/v1")
     monkeypatch.setenv("LLM_API_KEY", "local")
     assert (client._base("gemma-4-31b-it"), client._key("gemma-4-31b-it")) == ("http://localhost:11434/v1", "local")

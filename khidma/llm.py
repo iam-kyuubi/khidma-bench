@@ -41,18 +41,25 @@ class MalformedToolCall(RuntimeError):
 GOOGLE_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 
 
+OLLAMA = "ollama/"  # e.g. ollama/qwen3.5:4b, served by the Ollama at OLLAMA_BASE_URL (used on GitHub's runners)
+
+
 def _google(model: str) -> bool:
     """Google's free tier serves these models, unless .env points every model at one endpoint."""
     return model.startswith(("gemma-", "gemini-")) and not os.getenv("LLM_BASE_URL")
 
 
 def _key(model: str) -> str:
+    if model.startswith(OLLAMA):
+        return "ollama"
     if _google(model):
         return os.getenv("GEMINI_API_KEY", "")
     return os.getenv("LLM_API_KEY") or os.getenv("GROQ_API_KEY") or ""
 
 
 def _base(model: str) -> str:
+    if model.startswith(OLLAMA):
+        return os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1").rstrip("/")
     if _google(model):
         return GOOGLE_BASE
     return os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
@@ -83,6 +90,9 @@ def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
     seed_tag separates otherwise identical requests (e.g. trial index) in the cache.
     """
     body: dict = {"model": model, "temperature": temperature, "messages": messages}
+    if model.startswith(OLLAMA):  # small models on a CPU: no reasoning phase, and time for a slow answer
+        body.update(model=model[len(OLLAMA):], reasoning_effort="none")
+        timeout = 1500
     if tools:
         body["tools"] = tools
     key = hashlib.sha256(json.dumps([_base(model), body, seed_tag], ensure_ascii=False,

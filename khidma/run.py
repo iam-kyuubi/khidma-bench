@@ -11,6 +11,7 @@ import importlib
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import time
@@ -183,7 +184,7 @@ def main(argv=None) -> int:
         if todo:
             ap.error(f"{len(todo)} task variants are not reviewed yet, e.g. {todo[:3]}")
     base = ROOT / ".cache" / "dev" if a.phase == "dev" else ROOT / "eval" / "study" / a.phase
-    out = base / f"{a.model.replace('/', '_')}.jsonl"
+    out = base / f"{re.sub(r'[/:]', '_', a.model)}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done, streak = finished(out), 0
     todo = [(t, trial) for t, trial in schedule(tasks, a.trials) if (t["id"], trial) not in done]

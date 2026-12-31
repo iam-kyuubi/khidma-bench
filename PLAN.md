@@ -9,7 +9,7 @@ Updated 2026-12-29. How the study is run and analysed is fixed in [PROTOCOL.md](
 | Item | State |
 |---|---|
 | Domains | retail, clinic and telecom built and tested |
-| Goals | 42 independent goals, 126 dialect variants with fixed customer texts. All reviewed, the Egyptian ones with a native speaker |
+| Goals | 54 independent goals, 162 dialect variants with fixed customer texts. The first 42 goals were reviewed, the Egyptian texts with a native speaker; 12 harder goals and one new shared reply await review |
 | Harness | tools, policies, fixed customer, understanding test, safe completion, goal-level statistics, resumable runner, CI |
 | Results | 56 of 252 early runs with one agent model. Stopped, and not used in the paper's results |
 | Missing | pilot, understanding test, study runs |

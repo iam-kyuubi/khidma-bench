@@ -24,6 +24,7 @@ SYSTEM = """You control the customer in a test chat between a customer and a sup
 - Choose 1 to {n} replies, in the order they should be sent. Choose several only if the agent asked for several things.
 - "agree" means approval. Use it only if what the agent proposes fits the goal.
 - If the agent asks for something no reply covers, use "unknown".
+- If the agent only says it is checking or is about to act, use "wait". The chat is not over until the agent gives a result or a refusal.
 - If the agent says it did what the customer wanted and asks nothing that matters, use "end".
 
 Answer with JSON only: {{"replies": ["key"]}}"""

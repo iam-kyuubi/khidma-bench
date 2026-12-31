@@ -15,6 +15,8 @@ COMMON = {
                "إيه تمام، كمّل", "أيوه تمام، كمّل", "نعم، أوافق، تفضل بالمتابعة", consent=True),
     "confirm_fact": R("the agent only asks whether a detail is right, and it is", "إيه صح", "أيوه صح", "نعم، هذا صحيح"),
     "decline": R("the agent offers something the goal does not want", "لا، ما أبغى كذا", "لا، بلاش كده", "لا، لا أريد ذلك"),
+    "wait": R("the agent only says it is checking or is about to act, gives no result and asks nothing",
+              "تمام، أنتظرك", "تمام، مستنيك", "حسنًا، أنا في انتظارك"),
     "unknown": R("the agent asks for something no other reply covers", "والله ما أدري", "والله معرفش", "في الحقيقة لا أعرف"),
 }
 

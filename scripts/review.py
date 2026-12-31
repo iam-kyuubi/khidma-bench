@@ -31,7 +31,9 @@ def sheet() -> str:
            f"Reviewed: {done} of {3 * len(by_goal)} variants.", "", "## Replies shared by all goals", "", *head]
     out += [row(k, r["text"]) for k, r in COMMON.items()]
     pending = lambda v: any(t["review"]["verdict"] != "pass" for t in v.values())  # noqa: E731
-    for g, v in sorted(by_goal.items(), key=lambda x: not pending(x[1])):  # goals that still need review come first
+    seen = json.loads(REVIEWS.read_text(encoding="utf-8")) if REVIEWS.exists() else {}
+    # goals never reviewed come first, then goals whose texts changed since their review
+    for g, v in sorted(by_goal.items(), key=lambda x: (x[0] + "-msa" in seen, not pending(x[1]))):
         ts = [v[d] for d in ("gulf", "egy", "msa")]
         own = set(ts[0]["replies"]) - set(COMMON) - {"name"}
         out += ["", f"## {g}: {ts[0]['domain']}, {ts[0]['task_type'].replace('_', ' ')}", "", ts[0]["user_goal"], "", *head,

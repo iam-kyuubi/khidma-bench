@@ -12,7 +12,7 @@ khidma-bench (خدمة = service) is an open benchmark in the τ-bench style:
   - the agent **told the customer** the required facts;
   - it handed off to a human **exactly when it should**.
 
-> Status: **v0.4 in development.** Three domains (retail, clinic, telecom), 14 goals each: 42 independent goals × 3 dialects = 126 task variants. Results so far are partial and cover retail and clinic only. See the [experiment protocol](PROTOCOL.md) and the [plan](PLAN.md).
+> Status: **v0.6 in development.** Three domains (retail, clinic, telecom), 18 goals each: 54 independent goals × 3 dialects = 162 task variants. Results so far are partial and cover retail and clinic only. See the [experiment protocol](PROTOCOL.md) and the [plan](PLAN.md).
 
 ## Why
 

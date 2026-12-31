@@ -119,7 +119,8 @@ def chat(model: str, messages: list[dict], tools: list[dict] | None = None,
             continue
         _log(model, f"{r.status_code} {'' if r.status_code == 200 else r.text[:900]!r}", t0)
         if r.status_code == 429 and "PerDay" in r.text:
-            raise DailyQuota(f"daily quota of {model} is used up")
+            limit = re.search(r'"quotaValue":\s*"(\d+)"', r.text)
+            raise DailyQuota(f"daily quota of {model} is used up (limit {limit[1] if limit else 'not stated'})")
         if r.status_code in (429, 500, 502, 503) and attempt < retries:
             try:
                 wait = float(r.headers.get("retry-after") or 2 ** min(attempt, 6))

@@ -9,7 +9,7 @@ Updated 2026-12-29. How the study is run and analysed is fixed in [PROTOCOL.md](
 | Item | State |
 |---|---|
 | Domains | retail, clinic and telecom built and tested |
-| Goals | 54 independent goals, 162 dialect variants with fixed customer texts. The first 42 goals were reviewed, the Egyptian texts with a native speaker; 12 harder goals and one new shared reply await review |
+| Goals | 54 independent goals, 162 dialect variants with fixed customer texts. All reviewed; the Egyptian texts of the first 42 goals also by a native speaker |
 | Harness | tools, policies, fixed customer, understanding test, safe completion, goal-level statistics, resumable runner, CI |
 | Results | 56 of 252 early runs with one agent model. Stopped, and not used in the paper's results |
 | Missing | pilot, understanding test, study runs |
@@ -35,20 +35,18 @@ A step starts only when the one before it meets its condition. Dates are targets
 
 $0: free API tiers only, and no models run locally.
 
-**Since 2026-12-29 the execution runs use Google's free tier on GitHub Actions.** The pilot will show the real pace there. The table below is the older Groq estimate, still valid for models run on Groq.
+**From 2026-12-31 the whole study runs by itself on GitHub Actions** (`.github/workflows/study.yml`): understanding test, pilot, then the main runs if the pilot passes its fixed rules. It restarts every four hours and continues from the committed results.
 
-Groq's API reported 100 requests per model per day on this account on 2026-12-27, which works out to one request every 14.4 minutes once the quota is used up.
+| Step | Size |
+|---|---|
+| Understanding test | 162 calls for each of 4 models |
+| Pilot | 144 runs, two small agents |
+| Study, small agents | 972 runs |
+| Study, reference agent | 486 runs |
 
-| Step | Requests needed | Days of quota |
-|---|---|---|
-| Understanding test | 126 per model, models in parallel | 2 |
-| Pilot, 72 runs | 260–525 for the agent | 3–6 |
-| Study, each agent (378 runs) | 1,350–2,750 | 14–28, agents in parallel |
-| Study, reply chooser (756 runs) | about 1,950 | 20 |
+The small models run on the runners' CPUs and have no quota. The likely limit is the free daily quota of the reply chooser, which has not been measured on this account. A rough estimate is one to two weeks.
 
-These come from the 55 early runs: 3.6 to 7.3 agent requests per run (the logs do not show how many tool calls shared one request), and about 2.6 customer turns after the first. So the study needs **roughly 3 to 4 weeks** if nothing is interrupted. The pilot replaces these estimates.
-
-If time runs short, the protocol sets the order of cuts: trials, then the second agent, never goals.
+If time runs short, the protocol sets the order of cuts: the reference agent, then trials, never goals.
 
 ## 4. Publication
 
@@ -71,8 +69,8 @@ One venue at a time. Preprint, anonymity and disclosure rules are checked before
 |---|---|
 | Quota is slower than assumed | Measure it in the pilot, then apply the fixed order of cuts |
 | Egyptian text sounds unnatural | Reviewed with a native Egyptian speaker |
-| The simulated customer causes failures or a false gap | All customer text is fixed and reviewed, all pilot transcripts are read, analysis with and without simulator errors |
-| 42 goals miss a small gap | Report intervals, and never present "not significant" as "no difference" |
+| The simulated customer causes failures or a false gap | All customer text is fixed and reviewed, pilot transcripts are read after the runs, analysis with and without simulator errors |
+| 54 goals miss a small gap | Report intervals, and never present "not significant" as "no difference" |
 | A free model is withdrawn mid-study | Finish or restart that model completely; never mix versions |
 | Overlap with BabelArena and AURORA | Cite both, and position on dialect and local domains |
 

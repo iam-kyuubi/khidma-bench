@@ -1,0 +1,101 @@
+name: study
+# The whole study, unattended: understanding test, pilot, then the main runs if the pilot passes its fixed rules.
+# khidma/plan.py decides what is left from the committed results. Every start continues where the last one stopped.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */4 * * *"
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: study, cancel-in-progress: false }
+env:
+  FROZEN: study-v1
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      state: ${{ steps.plan.outputs.state }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Code, tasks and prompts are the frozen ones
+        run: git diff --exit-code "$FROZEN" HEAD -- khidma tasks
+      - id: plan
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          KHIDMA_CACHE: /tmp/cache
+        run: python -m khidma.plan | tee -a "$GITHUB_OUTPUT"
+      - name: Finished, or stopped by the pilot rules
+        if: steps.plan.outputs.state == 'done' || steps.plan.outputs.state == 'stop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.plan.outputs.state }}
+          WHY: ${{ steps.plan.outputs.why }}
+        run: |
+          gh workflow disable study.yml
+          [ "$STATE" = done ] || { echo "::error::$WHY"; exit 1; }
+  run:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PHASE: ${{ matrix.job.phase }}
+      MODEL: ${{ matrix.job.model }}
+      SHARD: ${{ matrix.job.shard }}
+      OLLAMA_VERSION: "0.40.26"
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "60m"
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Start Ollama and check the weights are the pinned ones
+        if: matrix.job.ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > ollama.log 2>&1 &
+          sleep 5
+          TAG="${MODEL#ollama/}"
+          ollama pull "$TAG"
+          GOT=$(curl -s localhost:11434/api/tags | python -c "import json,sys; print(json.load(sys.stdin)['models'][0]['digest'].removeprefix('sha256:'))")
+          case "$TAG" in
+            gemma4:e4b) WANT=dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c ;;
+            qwen3.5:4b) WANT=d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04 ;;
+            qwen3.5:9b) WANT=56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90 ;;
+          esac
+          [ "$GOT" = "$WANT" ] || { echo "::error::weights of $TAG changed: $GOT"; exit 1; }
+          echo "RUNTIME=ollama $OLLAMA_VERSION sha256:${GOT:0:12}" >> "$GITHUB_ENV"
+      - name: Run
+        timeout-minutes: 325
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_LOG: "1"
+          LLM_RETRIES: "20"
+        run: |
+          if [ "$PHASE" = understanding ]; then python -m khidma.understand --model "$MODEL"
+          else python -m khidma.run --phase "$PHASE" --model "$MODEL" --user-model gemini-3.5-flash-lite --shard "$SHARD" \
+                 --trials "$([ "$PHASE" = pilot ] && echo 2 || echo 3)"; fi
+      - name: Commit finished runs
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eval/study
+          git diff --cached --quiet && exit 0
+          git commit -qm "Add $PHASE runs: ${MODEL#ollama/} ($SHARD)"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((RANDOM % 15 + 5)); done
+          exit 1

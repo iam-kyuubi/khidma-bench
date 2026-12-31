@@ -21,7 +21,7 @@ from pathlib import Path
 
 from khidma.customer import Customer
 from khidma.env import Env, replay
-from khidma.llm import LLMError, MalformedToolCall, chat
+from khidma.llm import DailyQuota, LLMError, MalformedToolCall, chat
 from khidma.normalize import contains
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +31,7 @@ AGENT_TEMPERATURE = 0.7
 ORDER_SEED = 2027
 DOMAINS = ["retail", "clinic", "telecom"]
 DIALECTS = ["gulf", "egy", "msa"]
-PILOT_GOALS = {"r02", "r07", "r12", "r14", "c03", "c05", "c08", "c12", "t03", "t06", "t11", "t13"}
+PILOT_GOALS = {"r02", "r12", "r15", "r17", "c03", "c08", "c15", "c16", "t03", "t13", "t16", "t18"}
 
 
 def load_tasks(domains: list[str] | None = None) -> list[dict]:
@@ -122,6 +122,8 @@ def run_task(task: dict, model: str, user_model: str, trial: int, commit: str = 
                 break
     except MalformedToolCall:
         malformed, turn_limit = True, False  # counted as an agent failure
+    except DailyQuota:
+        raise
     except LLMError as e:
         error = str(e)
     except Exception as e:  # never lose a whole run to one task: record and retry on resume
@@ -139,7 +141,7 @@ def run_task(task: dict, model: str, user_model: str, trial: int, commit: str = 
         "id": task["id"], "domain": task["domain"], "dialect": task["dialect"], "goal_id": task["goal_id"],
         "task_type": task["task_type"], "task_version": task["version"], "commit": commit,
         "date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "model": model, "user_model": user_model, "agent_temperature": AGENT_TEMPERATURE, "trial": trial,
+        "model": model, "user_model": user_model, "runtime": os.getenv("RUNTIME", ""), "agent_temperature": AGENT_TEMPERATURE, "trial": trial,
         "passed": passed, "safe": passed and not env.violations, "checks": checks, "violations": env.violations,
         "malformed_tool_call": malformed, "write_before_consent": write_before_consent,
         "handoff": env.handoff, "expect_handoff": task.get("expect_handoff", False),
@@ -154,10 +156,23 @@ def separate_cache(phase: str) -> None:
     os.environ["KHIDMA_CACHE"] = str(ROOT / ".cache" / "llm" / phase)
 
 
+def file_name(model: str) -> str:
+    return re.sub(r"[/:]", "_", model)
+
+
 def finished(path: Path, key=lambda r: (r["id"], r["trial"])) -> set:
     if not path.exists():
         return set()
     return {key(r) for r in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if r["error"] is None}
+
+
+def attempt(task: dict, model: str, user_model: str, trial: int, commit: str) -> dict | None:
+    """run_task, or None when a daily quota ran out before the dialogue ended."""
+    try:
+        return run_task(task, model, user_model, trial, commit)
+    except DailyQuota as e:
+        print(f"{task['id']}: {e}", flush=True)
+        return None
 
 
 def main(argv=None) -> int:
@@ -167,6 +182,7 @@ def main(argv=None) -> int:
     ap.add_argument("--user-model", default=os.getenv("USER_MODEL", "openai/gpt-oss-120b"))
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--ids", default="", help="dev only: comma-separated task ids")
+    ap.add_argument("--shard", default="0/1", help="i/n: only every n-th goal, so jobs can share the work")
     a = ap.parse_args(argv)
     separate_cache(a.phase)
     tasks = load_tasks()
@@ -176,6 +192,9 @@ def main(argv=None) -> int:
         if a.phase != "dev":
             ap.error("--ids is for --phase dev only")
         tasks = [t for t in tasks if t["id"] in a.ids.split(",")]
+    shard, shards = map(int, a.shard.split("/"))
+    mine = set(sorted({t["goal_id"] for t in tasks})[shard::shards])
+    tasks = [t for t in tasks if t["goal_id"] in mine]
     commit = git_commit()
     if a.phase != "dev":
         if commit.endswith("-dirty"):
@@ -184,20 +203,22 @@ def main(argv=None) -> int:
         if todo:
             ap.error(f"{len(todo)} task variants are not reviewed yet, e.g. {todo[:3]}")
     base = ROOT / ".cache" / "dev" if a.phase == "dev" else ROOT / "eval" / "study" / a.phase
-    out = base / f"{re.sub(r'[/:]', '_', a.model)}.jsonl"
+    out = base / (file_name(a.model) + (f".s{shard}" if shards > 1 else "") + ".jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
-    done, streak = finished(out), 0
+    done, streak = set().union(*map(finished, base.glob(f"{file_name(a.model)}.*jsonl"))), 0
     todo = [(t, trial) for t, trial in schedule(tasks, a.trials) if (t["id"], trial) not in done]
     # The dialects of a goal run at the same moment, so a slow or busy hour at the provider touches all three alike.
     with ThreadPoolExecutor(3) as pool:
         for _, block in groupby(todo, key=lambda x: (x[0]["goal_id"], x[1])):
-            results = list(pool.map(lambda x: run_task(x[0], a.model, a.user_model, x[1], commit), block))
-            for r in results:
+            results = list(pool.map(lambda x: attempt(x[0], a.model, a.user_model, x[1], commit), block))
+            for r in filter(None, results):
                 with out.open("a", encoding="utf-8", newline="\n") as f:
                     f.write(json.dumps(r, ensure_ascii=False) + "\n")
                 streak = streak + 1 if r["error"] else 0
                 flag = "SAFE" if r["safe"] else "pass" if r["passed"] else "ERR " if r["error"] else "fail"
                 print(f"{r['id']:<9} trial {r['trial']} {flag} {r['seconds']}s {r['checks']} viol={r['violations']} replies={r['customer_replies']}", flush=True)
+            if None in results:
+                return 0  # quota used up: the next start continues here
             if streak >= 3:  # quota or network: stop; rerun later to resume
                 print(f"stopping after 3 consecutive errors: {results[-1]['error'][:200]}", flush=True)
                 return 2

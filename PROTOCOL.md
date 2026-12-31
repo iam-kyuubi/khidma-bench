@@ -1,6 +1,6 @@
 # Experiment protocol
 
-**Version 1.6, 2026-12-31, before any run counted in the paper.**
+**Version 1.7, 2026-12-31, before any run counted in the paper.**
 
 Working title: *Does Dialect Matter? Evaluating the Impact of Arabic Dialect Variation on LLM Agent Understanding and Task Execution*
 
@@ -22,7 +22,7 @@ All tests are two-sided. We do not assume that MSA does better. A result with no
 - **Domains:** retail, clinic, telecom. All fictional, in a Saudi setting.
 - **Dialects:** Gulf, Egyptian, MSA.
 - **Unit of analysis:** the independent **goal**. The three dialect variants of a goal are one matched set, never three samples. Trials and models are repeated measures on a goal.
-- **Size:** 54 goals, 18 per domain, so 162 variants. The last 12 goals, and one shared reply ("wait"), await review.
+- **Size:** 54 goals, 18 per domain, so 162 variants. All are reviewed. The Egyptian texts of the first 42 goals were also read by a native speaker; for the last 12 goals and the shared "wait" reply only the main reviewer is recorded.
 - **Task types**, set for each goal before any run: *simple write*, *multi-step write*, *refusal or policy limit*, *handoff*, *information only*.
 
 The opening states the whole request, as a customer would. Conditions that depend on the agent's answer ("if they refuse, accept an exchange") stay in the replies.
@@ -61,7 +61,7 @@ The Egyptian variants were also reviewed by a native Egyptian speaker together w
 - **Primary measure, full understanding:** 1 when all four fields match the gold after the repo's Arabic normalisation, otherwise 0.
 - **Secondary:** operation accuracy, slot F1.
 - Output that is not valid JSON scores 0, and its rate is reported per dialect.
-- **Models:** `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `allam-2-7b`, plus each agent of Experiment B that is not in this list. That is 126 calls per model.
+- **Models:** the three agents of Experiment B and `qwen3.5:9b`. That is 162 calls per model. As in Experiment B, the main comparison averages the small models, and `gemma-4-26b-a4b-it` is reported separately.
 
 ## 5. Experiment B: execution with tools (RQ2 to RQ4)
 
@@ -86,9 +86,12 @@ The Egyptian variants were also reviewed by a native Egyptian speaker together w
 - 12 goals (4 per domain) × 3 dialects × the two small agents × 2 trials = **144 runs**. Passing 95% or falling under 20% is judged for each agent.
 - It checks the harness, the number of requests per run, the real throughput and the reply chooser's behaviour.
 - Pilot runs are **not** pooled with the study. Runs made before this protocol are not used in the paper's results either.
-- **Pass conditions:** no harness bug open; simulator errors in at most 10% of runs, judged by reading all 72; runs lost to infrastructure at most 5% after retries.
+- **Goals:** r02, r12, r15, r17, c03, c08, c15, c16, t03, t13, t16, t18.
+- **Pass conditions, checked by `khidma/plan.py` for each agent:** 20% to 95% of runs safe; no fitting reply in at most 10% of customer replies; an unreadable reply choice in at most 10% of runs. Runs lost to infrastructure are repeated until they finish. If all hold, the main runs start by themselves; otherwise everything stops. The rules never compare dialects.
 
-After the pilot, the final size is written in the change log before the study starts. It may be chosen on cost only, not on which dialect did better. If it must shrink: first 3 trials become 2, then the second agent is dropped. Goals are never cut.
+The size is fixed before the pilot: 3 trials for each of the three agents. If cost forces it to shrink, the reference agent goes first, then 3 trials become 2. Goals are never cut.
+
+The tables stay empty until an experiment is complete, so no partial result can influence a decision.
 
 If almost every run passes or almost every run fails in the pilot (above 95% or below 20% overall), the goals are too easy or too hard to show a gap. Their difficulty is then revised for all dialects together, and the pilot is repeated.
 
@@ -152,3 +155,4 @@ So the study can find a gap of about 15 points or more, and a 10-point gap may b
 | 2026-12-29 | 1.5 | After the first pilot (72 runs, `gemma-4-26b-a4b-it`): 66 safe, 22 of 24 in each dialect. All 6 failures were one goal (c05), and 11 of 12 goals passed every time, so the goals are too easy to show a gap. The harness also dropped any text the agent wrote with a transfer, and gave it no closing message, so the c05 failures cannot be read. Both are fixed: text next to a tool call is kept, and one closing message follows a transfer. Two returns opened in a different order now count as the same state. Harder goals are being added for all dialects (r15 to r18, c15 to c18, t15 to t18). Difficulty is screened in MSA only, so goals cannot be picked for showing a dialect gap. The pilot will be repeated, and the first one is not used |
 | 2026-12-30 | 1.5 | Difficulty screen, MSA only, one trial, `gemma-4-26b-a4b-it`: 41 of 42 earlier goals and 12 of 12 harder goals were safe. c05 passed, so its pilot failures came from the harness. This agent is close to its ceiling in MSA whatever the goal, so smaller open models are being screened as agents, again in MSA only |
 | 2026-12-31 | 1.6 | Four small open models screened as agents, MSA only, 8 goals, one trial: `qwen3.5:9b` 5 safe, `qwen3.5:4b` 4, `gemma4:e4b` 3, `command-r7b-arabic:7b` 1. The last wrote that it had acted but called no tool, so it is left out; whether the cause is the model or its Ollama template was not checked. `qwen3.5:4b` and `gemma4:e4b` become the agents: middling success in MSA, two families, workable speed. The 26B model stays as a reference. The transcripts showed the chooser ending the chat when an agent only said "one moment", so a "wait" reply was added for every goal |
+| 2026-12-31 | 1.7 | Frozen as tag `study-v1` before any run of the new pilot. All 162 variants approved. The understanding models are now the agents plus `qwen3.5:9b`, because they need no daily quota. The pilot goals now include harder ones, picked without a dialect comparison. Its pass conditions became automatic rules, so reading the pilot transcripts no longer comes before the main runs; they are read afterwards and any harness fault found is reported. Weights are pinned by digest and Ollama to 0.40.26. The first pilot moved to `eval/pilot1/` and is not used. The power figures above were computed for 42 goals and were not recomputed |

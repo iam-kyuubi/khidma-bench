@@ -200,6 +200,49 @@ def test_order_of_returns_does_not_change_the_state():
     assert len(a.db["returns"]) == 2 and a.db_hash() == b.db_hash()
 
 
+def test_daily_quota_leaves_no_row(monkeypatch, tmp_path):
+    from khidma.llm import DailyQuota
+    def boom(*a, **k):
+        raise DailyQuota("x")
+    monkeypatch.setattr(run, "chat", boom)
+    assert run.attempt(TASKS["r01-gulf"], "m", "u", 0, "c") is None
+
+
+def study_rows(study, phase, model, safe=lambda i: i % 2 == 0, drop=0):
+    from khidma import plan
+    ids = [t["id"] for t in TASKS.values() if phase != "pilot" or t["goal_id"] in run.PILOT_GOALS]
+    rows = [{"id": i, "trial": k, "error": None, "safe": safe(n), "customer_replies": [["agree"]], "customer_invalid": 0}
+            for n, (i, k) in enumerate((i, k) for i in ids for k in range(plan.TRIALS[phase]))]
+    (study / phase).mkdir(parents=True, exist_ok=True)
+    (study / phase / f"{run.file_name(model)}.s0.jsonl").write_text("\n".join(map(json.dumps, rows[drop:])), encoding="utf-8")
+
+
+def test_the_study_runs_itself_to_the_end(tmp_path):
+    from khidma import plan
+    phases = lambda: {(j["phase"], j["model"]) for j in plan.jobs(tmp_path)[1]}  # noqa: E731
+    assert phases() == {("understanding", m) for m in plan.UNDERSTANDING} | {("pilot", m) for m in plan.SMALL}
+    for m in plan.UNDERSTANDING:
+        study_rows(tmp_path, "understanding", m)
+    for m in plan.SMALL:
+        study_rows(tmp_path, "pilot", m)
+    assert phases() == {("main", m) for m in plan.SMALL}
+    study_rows(tmp_path, "main", plan.SMALL[0])
+    study_rows(tmp_path, "main", plan.SMALL[1], drop=1)
+    assert phases() == {("main", plan.SMALL[1])}
+    study_rows(tmp_path, "main", plan.SMALL[1])
+    assert phases() == {("main", plan.REFERENCE)}
+    study_rows(tmp_path, "main", plan.REFERENCE)
+    assert plan.jobs(tmp_path) == ("done", [], [])
+
+
+def test_the_pilot_can_stop_the_study(tmp_path):
+    from khidma import plan
+    for m in plan.SMALL:
+        study_rows(tmp_path, "pilot", m, safe=lambda i: True)
+    state, jobs, why = plan.jobs(tmp_path)
+    assert (state, jobs, len(why)) == ("stop", [], 2)
+
+
 # --- understanding
 
 def test_first_json_skips_reasoning_and_fences():

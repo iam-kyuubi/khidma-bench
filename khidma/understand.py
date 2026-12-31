@@ -8,14 +8,15 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import sys
 from collections import Counter
 
 from khidma.jsonout import first_json
-from khidma.llm import LLMError, chat
+from khidma.llm import DailyQuota, LLMError, chat
 from khidma.normalize import normalize
-from khidma.run import ROOT, finished, git_commit, load_tasks, schedule, separate_cache
+from khidma.run import ROOT, file_name, finished, git_commit, load_tasks, schedule, separate_cache
 
 PROMPT = """Read one message from a customer of {context}. Say what the customer asks for. Do not answer the customer.
 
@@ -110,7 +111,7 @@ def main(argv=None) -> int:
         tasks = [t for t in tasks if t["id"] in a.ids.split(",")]
     elif commit.endswith("-dirty") or any(t["review"]["verdict"] != "pass" for t in tasks):
         ap.error("commit khidma/ and tasks/, and finish the review, before a study run")
-    out = (ROOT / ".cache" / "dev_understanding" if a.ids else ROOT / "eval" / "study" / "understanding") / f"{a.model.replace('/', '_')}.jsonl"
+    out = (ROOT / ".cache" / "dev_understanding" if a.ids else ROOT / "eval" / "study" / "understanding") / f"{file_name(a.model)}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done, streak = finished(out), 0
     for t, trial in schedule(tasks, 1):
@@ -121,12 +122,15 @@ def main(argv=None) -> int:
             r = chat(a.model, [{"role": "system", "content": prompt(t["domain"])}, {"role": "user", "content": t["opening"]}],
                      temperature=0.0, seed_tag=f"understand:{t['id']}")
             raw, tokens = r["content"], r["usage"].get("total_tokens", 0)
+        except DailyQuota as e:
+            print(e, flush=True)
+            return 0
         except LLMError as e:
             error = str(e)
         s = score(first_json(raw), t["understanding_gold"])
         row = {"id": t["id"], "domain": t["domain"], "dialect": t["dialect"], "goal_id": t["goal_id"], "task_type": t["task_type"],
                "task_version": t["version"], "commit": commit, "date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-               "model": a.model, "trial": trial, "temperature": 0.0, **s, "tokens": tokens, "error": error, "raw": raw}
+               "model": a.model, "runtime": os.getenv("RUNTIME", ""), "trial": trial, "temperature": 0.0, **s, "tokens": tokens, "error": error, "raw": raw}
         with out.open("a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
         print(f"{t['id']:<9} {'ERR' if error else 'full' if s['full'] else 'miss'} {[k for k in ('operation', 'slots', 'constraints', 'missing_info') if not s[k]]}", flush=True)

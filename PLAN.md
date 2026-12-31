@@ -42,11 +42,10 @@ $0: free API tiers only, and no models run locally.
 | Understanding test | 162 calls for each of 4 models |
 | Pilot | 144 runs, two small agents |
 | Study, small agents | 972 runs |
-| Study, reference agent | 486 runs |
 
-The small models run on the runners' CPUs and have no quota. The likely limit is the free daily quota of the reply chooser, which has not been measured on this account. A rough estimate is one to two weeks.
+The small models run on the runners' CPUs and have no quota. The first reply chooser allowed 500 requests per day, so it was replaced (PROTOCOL.md, version 1.8). The daily limit of the new one has not been confirmed. A rough estimate is 2 to 7 days.
 
-If time runs short, the protocol sets the order of cuts: the reference agent, then trials, never goals.
+If time runs short, the protocol sets the order of cuts: trials, never goals.
 
 ## 4. Publication
 

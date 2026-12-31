@@ -48,7 +48,7 @@ def main() -> None:
     ap.add_argument("--model", required=True)
     ap.add_argument("--every", type=int, default=4)
     a = ap.parse_args()
-    rows = [json.loads(x) for f in sorted((ROOT / "eval" / "study" / "pilot").glob("*.jsonl")) for x in f.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(x) for f in sorted((ROOT / "eval" / "pilot2").glob("*.jsonl")) for x in f.read_text(encoding="utf-8").splitlines()]
     todo = [t for r in rows[::a.every] if not r["error"] for t in turns(r, a.model)]
     with ThreadPoolExecutor(6) as pool:
         res = list(pool.map(ask, todo))

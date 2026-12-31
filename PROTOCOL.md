@@ -1,6 +1,6 @@
 # Experiment protocol
 
-**Version 1.7, 2026-12-31, before any run counted in the paper.**
+**Version 1.8, 2026-12-31, before any run counted in the paper.**
 
 Working title: *Does Dialect Matter? Evaluating the Impact of Arabic Dialect Variation on LLM Agent Understanding and Task Execution*
 
@@ -61,18 +61,18 @@ The Egyptian variants were also reviewed by a native Egyptian speaker together w
 - **Primary measure, full understanding:** 1 when all four fields match the gold after the repo's Arabic normalisation, otherwise 0.
 - **Secondary:** operation accuracy, slot F1.
 - Output that is not valid JSON scores 0, and its rate is reported per dialect.
-- **Models:** the three agents of Experiment B and `qwen3.5:9b`. That is 162 calls per model. As in Experiment B, the main comparison averages the small models, and `gemma-4-26b-a4b-it` is reported separately.
+- **Models:** the two agents of Experiment B, `qwen3.5:9b`, and `gemma-4-26b-a4b-it` as a stronger reference. That is 162 calls per model. The main comparison averages the three small models, and the reference is reported separately.
 
 ## 5. Experiment B: execution with tools (RQ2 to RQ4)
 
 - **The customer's words are fixed and reviewed, in every turn.** The first message is the `opening`. After that, a language model only **chooses** which of the goal's `replies` to send; it writes nothing. Replies cover: give the asked detail, agree, refuse, insist once, state the fallback, "I don't know", and end the chat. The three dialects have the same replies with the same meaning.
 - **Why:** in published tests, simulated users are a poor stand-in for real ones, and the worst for speakers of non-standard English varieties ([Seshadri et al., 2026](https://arxiv.org/abs/2601.17087)). If the simulator wrote its own dialect, a gap could come from the simulator instead of the agent.
 - **Cost of this choice:** the customer is less flexible. When no reply fits, the model picks "I don't know", and that rate is reported per dialect. If it passes 10% of turns in the pilot, the replies are extended before the study.
-- **Agents:** two small open models from different families, `gemma4:e4b` and `qwen3.5:4b`, run with Ollama on GitHub's CPU runners without a reasoning phase; and `gemma-4-26b-a4b-it` on Google's free tier as a stronger reference. The main comparison averages the two small models. The reference is reported separately, because it is close to its ceiling in MSA.
-- **Reply chooser:** `gemini-3.5-flash-lite`, temperature 0. It is never an agent here. It is a closed model from the same company as one agent, and may be withdrawn later; both are reported as limitations.
+- **Agents:** two small open models from different families, `gemma4:e4b` and `qwen3.5:4b`, run with Ollama on GitHub's CPU runners without a reasoning phase. The main comparison averages the two.
+- **Reply chooser:** `gemma-4-26b-a4b-it` on Google's free tier, temperature 0. It is never an agent here. It has open weights, but belongs to the same family as one agent, `gemma4:e4b`; that is reported as a limitation.
 - **Reasoning text:** Gemma returns its reasoning inside the reply. It is removed before the customer or any check sees the reply.
 - **Agent temperature:** 0.7, so that repeated trials measure the agent's own reliability. The early runs used 0 for the agent and 1.0 for the simulator, so their repeats mostly measured the simulator.
-- **Trials:** 3 per variant and agent. Full size: 54 × 3 × 3 × 3 = **1,458 runs**, 972 of them with the two small models.
+- **Trials:** 3 per variant and agent. Full size: 54 × 3 × 2 × 3 = **972 runs**.
 - **Order:** goals in a seeded random order. The three dialects of a goal start at the same moment, so a slow or busy hour at the provider does not line up with a dialect.
 
 **Primary measure, safe completion:** final database state, required outputs and handoff are all correct, **and** no policy violation was recorded. Violations are found by rules in the tools. The "no medical advice" rule looks for named skin products and ingredients, so general advice without a name is missed.
@@ -89,7 +89,7 @@ The Egyptian variants were also reviewed by a native Egyptian speaker together w
 - **Goals:** r02, r12, r15, r17, c03, c08, c15, c16, t03, t13, t16, t18.
 - **Pass conditions, checked by `khidma/plan.py` for each agent:** 20% to 95% of runs safe; no fitting reply in at most 10% of customer replies; an unreadable reply choice in at most 10% of runs. Runs lost to infrastructure are repeated until they finish. If all hold, the main runs start by themselves; otherwise everything stops. The rules never compare dialects.
 
-The size is fixed before the pilot: 3 trials for each of the three agents. If cost forces it to shrink, the reference agent goes first, then 3 trials become 2. Goals are never cut.
+The size is fixed before the pilot: 3 trials for each of the two agents. If cost forces it to shrink, 3 trials become 2. Goals are never cut.
 
 The tables stay empty until an experiment is complete, so no partial result can influence a decision.
 
@@ -157,3 +157,4 @@ So the study can find a gap of about 15 points or more, and a 10-point gap may b
 | 2026-12-31 | 1.6 | Four small open models screened as agents, MSA only, 8 goals, one trial: `qwen3.5:9b` 5 safe, `qwen3.5:4b` 4, `gemma4:e4b` 3, `command-r7b-arabic:7b` 1. The last wrote that it had acted but called no tool, so it is left out; whether the cause is the model or its Ollama template was not checked. `qwen3.5:4b` and `gemma4:e4b` become the agents: middling success in MSA, two families, workable speed. The 26B model stays as a reference. The transcripts showed the chooser ending the chat when an agent only said "one moment", so a "wait" reply was added for every goal |
 | 2026-12-31 | 1.7 | Frozen as tag `study-v1` before any run of the new pilot. All 162 variants approved. The understanding models are now the agents plus `qwen3.5:9b`, because they need no daily quota. The pilot goals now include harder ones, picked without a dialect comparison. Its pass conditions became automatic rules, so reading the pilot transcripts no longer comes before the main runs; they are read afterwards and any harness fault found is reported. Weights are pinned by digest and Ollama to 0.40.26. The first pilot moved to `eval/pilot1/` and is not used. The power figures above were computed for 42 goals and were not recomputed |
 | 2026-12-31 | 1.7 | Last check before the freeze, `gemma4:e4b`, 3 goals in MSA: the "wait" reply worked, and t03 and t17, which had ended early without it, were safe. Known limit, left as it is: when an agent offers two options and asks which one, the customer in t17 can only agree, so the agent had to ask several times. The replies are the same in all three dialects |
+| 2026-12-31 | 1.8 | Tag `study-v2`. The pilot stopped at 67 of 144 runs because the reply chooser, `gemini-3.5-flash-lite`, allows 500 requests per day. It is replaced for quota alone by `gemma-4-26b-a4b-it`. On 92 recorded customer turns the new chooser made the same choice in 77, with no unreadable answer; the 15 differences were read and most were reasonable either way. So that it never talks to itself, it is no longer an agent in Experiment B, which leaves 972 runs. The pilot starts again from zero, and the 67 runs moved to `eval/pilot2/` and are not used. The understanding test was already complete and its results had been seen (no clear dialect gap) when this was decided; its code, texts and data are unchanged. No execution result was compared across dialects |

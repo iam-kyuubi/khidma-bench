@@ -10,7 +10,7 @@ permissions:
   actions: write
 concurrency: { group: study, cancel-in-progress: false }
 env:
-  FROZEN: study-v1
+  FROZEN: study-v2
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -87,7 +87,7 @@ jobs:
           LLM_RETRIES: "20"
         run: |
           if [ "$PHASE" = understanding ]; then python -m khidma.understand --model "$MODEL"
-          else python -m khidma.run --phase "$PHASE" --model "$MODEL" --user-model gemini-3.5-flash-lite --shard "$SHARD" \
+          else python -m khidma.run --phase "$PHASE" --model "$MODEL" --user-model gemma-4-26b-a4b-it --shard "$SHARD" \
                  --trials "$([ "$PHASE" = pilot ] && echo 2 || echo 3)"; fi
       - name: Commit finished runs
         if: always()

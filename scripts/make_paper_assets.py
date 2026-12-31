@@ -177,7 +177,7 @@ def main() -> None:
     # no result is shown, here or in the paper, before its experiment is complete
     if any(missing("understanding", m) for m in UNDERSTANDING):
         under_all = under = []
-    if any(missing("main", m) for m in [*SMALL, REFERENCE]):
+    if any(missing("main", m) for m in SMALL):
         main_all = runs = []
     if any(missing("pilot", m) for m in SMALL):
         pilot_all = pilot = []

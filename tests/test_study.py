@@ -230,9 +230,14 @@ def test_the_study_runs_itself_to_the_end(tmp_path):
     study_rows(tmp_path, "main", plan.SMALL[1], drop=1)
     assert phases() == {("main", plan.SMALL[1])}
     study_rows(tmp_path, "main", plan.SMALL[1])
-    assert phases() == {("main", plan.REFERENCE)}
-    study_rows(tmp_path, "main", plan.REFERENCE)
     assert plan.jobs(tmp_path) == ("done", [], [])
+
+
+def test_the_customer_never_talks_to_itself():
+    from khidma import plan
+    assert plan.CHOOSER not in plan.SMALL
+    flow = (ROOT / ".github" / "workflows" / "study.yml").read_text(encoding="utf-8")
+    assert f"--user-model {plan.CHOOSER} " in flow
 
 
 def test_the_pilot_can_stop_the_study(tmp_path):

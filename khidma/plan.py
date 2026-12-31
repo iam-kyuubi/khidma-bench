@@ -11,11 +11,11 @@ from khidma.llm import DailyQuota, LLMError, chat
 from khidma.run import PILOT_GOALS, ROOT, file_name, load_tasks
 
 SMALL = ["ollama/gemma4:e4b", "ollama/qwen3.5:4b"]
-REFERENCE = "gemma-4-26b-a4b-it"
+REFERENCE = "gemma-4-26b-a4b-it"  # understanding test only
 UNDERSTANDING = [*SMALL, "ollama/qwen3.5:9b", REFERENCE]
-CHOOSER = "gemini-3.5-flash-lite"
+CHOOSER = REFERENCE  # never an agent in the execution runs
 TRIALS = {"pilot": 2, "main": 3, "understanding": 1}
-SHARDS = {"ollama/gemma4:e4b": 2, "ollama/qwen3.5:4b": 4, REFERENCE: 1}
+SHARDS = {"ollama/gemma4:e4b": 2, "ollama/qwen3.5:4b": 4}
 
 
 def rows(phase: str, model: str, study: Path) -> dict:
@@ -56,8 +56,7 @@ def jobs(study: Path = ROOT / "eval" / "study") -> tuple[str, list[dict], list[s
     reasons = gate(study)
     if reasons:
         return "stop", [], reasons
-    # the two small agents carry the main comparison, so they come first
-    left = [m for m in SMALL if missing("main", m, study)] or [m for m in [REFERENCE] if missing("main", m, study)]
+    left = [m for m in SMALL if missing("main", m, study)]
     out += [j for m in left for j in job("main", m, SHARDS[m])]
     return ("run", out, []) if out else ("done", [], [])
 

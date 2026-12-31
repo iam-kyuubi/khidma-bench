@@ -15,7 +15,7 @@ REFERENCE = "gemma-4-26b-a4b-it"  # understanding test only
 UNDERSTANDING = [*SMALL, "ollama/qwen3.5:9b", REFERENCE]
 CHOOSER = REFERENCE  # never an agent in the execution runs
 TRIALS = {"pilot": 2, "main": 3, "understanding": 1}
-SHARDS = {"ollama/gemma4:e4b": 2, "ollama/qwen3.5:4b": 4}
+SHARDS = {"ollama/gemma4:e4b": 3, "ollama/qwen3.5:4b": 7}  # the chooser's quota per minute allows about ten jobs
 
 
 def rows(phase: str, model: str, study: Path) -> dict:

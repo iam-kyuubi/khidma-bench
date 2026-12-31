@@ -52,8 +52,10 @@ class Customer:
                                cards="\n".join(f"- {k}: use when {c['when']}. Meaning: «{c['meaning']}»" for k, c in cards.items()))
         chat_log = "\n".join(f"[{who}] {text}" for who, text in self.turns)
         for attempt in range(2):
+            # When no reply fits well, Gemma can reason without end. The first try is cut off, the second skips the reasoning.
+            extra = {"max_tokens": 4096} | ({"reasoning_effort": "minimal"} if attempt and self.model.startswith("gemma-") else {})
             out = chat(self.model, [{"role": "system", "content": system}, {"role": "user", "content": chat_log + "\n\nWhich replies come next?"}],
-                       temperature=0.0, seed_tag=f"customer:{self.task['id']}:{self.trial}:{len(self.turns)}:{attempt}")
+                       temperature=0.0, seed_tag=f"customer:{self.task['id']}:{self.trial}:{len(self.turns)}:{attempt}", **extra)
             self.usage += out["usage"].get("total_tokens", 0)
             keys = (first_json(out["content"]) or {}).get("replies")
             if isinstance(keys, list) and keys and all(isinstance(k, str) and (k in cards or k == END) for k in keys):

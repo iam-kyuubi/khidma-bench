@@ -233,6 +233,17 @@ def test_the_study_runs_itself_to_the_end(tmp_path):
     assert plan.jobs(tmp_path) == ("done", [], [])
 
 
+def test_a_chooser_that_reasons_without_end_is_asked_again_without_reasoning(monkeypatch):
+    calls = []
+    def chat(model, messages, **k):
+        calls.append(k)
+        return {"content": "" if len(calls) == 1 else '{"replies": ["end"]}', "usage": {}}
+    monkeypatch.setattr(customer, "chat", chat)
+    c = customer.Customer(TASKS["r17-msa"], "gemma-4-26b-a4b-it", 0)
+    assert c.reply("x") is None and c.invalid == 0
+    assert "reasoning_effort" not in calls[0] and calls[1]["reasoning_effort"] == "minimal"
+
+
 def test_the_customer_never_talks_to_itself():
     from khidma import plan
     assert plan.CHOOSER not in plan.SMALL

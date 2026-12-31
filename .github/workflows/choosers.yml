@@ -4,6 +4,7 @@ on:
     inputs:
       models: { default: '["gemma-4-31b-it","gemma-4-26b-a4b-it"]' }
       every: { default: "4" }
+      probe: { type: boolean, default: false }
 permissions:
   contents: read
 jobs:
@@ -24,4 +25,4 @@ jobs:
           LLM_RETRIES: "20"
           MODEL: ${{ matrix.model }}
           EVERY: ${{ inputs.every }}
-        run: python scripts/compare_choosers.py --model "$MODEL" --every "$EVERY"
+        run: ${{ inputs.probe && 'python scripts/probe_chooser.py' || 'python scripts/compare_choosers.py --model "$MODEL" --every "$EVERY"' }}
